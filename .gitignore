@@ -45,6 +45,7 @@ packaging/tools/
 # Development, Context & Scratch Files
 PROJECT_CONTEXT.md
 context.py
+test_data/
 scratch/
 __pycache__/
 .cache/
