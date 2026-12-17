@@ -42,6 +42,12 @@ LayoutController::LayoutController(SettingsManager *settings, QObject *parent)
     : QObject(parent)
     , m_settings(settings)
 {
+    m_saveDebounceTimer.setSingleShot(true);
+    m_saveDebounceTimer.setInterval(250);
+    connect(&m_saveDebounceTimer, &QTimer::timeout, this, [this]() {
+        flushSaveLayout();
+    });
+
     initializeDefaults();
     loadLayout();
 
@@ -155,8 +161,8 @@ void LayoutController::initializeDefaults()
     pomodoro.y = 18;
     pomodoro.w = 30;
     pomodoro.h = 16;
-    pomodoro.minW = 10;
-    pomodoro.minH = 6;
+    pomodoro.minW = 9;
+    pomodoro.minH = 10;
     pomodoro.maxW = 60;
     pomodoro.maxH = 40;
     pomodoro.visible = m_settings ? m_settings->pomodoroVisible() : false;
@@ -184,9 +190,15 @@ void LayoutController::setEditing(bool editing)
     }
 }
 
+LayoutController::~LayoutController()
+{
+    flushSaveLayout();
+}
+
 void LayoutController::setSelectedWidgetId(const QString &id)
 {
     if (m_selectedWidgetId != id) {
+        flushSaveLayout();
         m_selectedWidgetId = id;
         emit selectedWidgetIdChanged(m_selectedWidgetId);
     }
@@ -242,6 +254,53 @@ int LayoutController::pixelToGridHeight(qreal ph, qreal usableHeight) const
     return qBound(1, gh, gridRows());
 }
 
+QVariantMap LayoutController::widgetVisibility() const
+{
+    QVariantMap map;
+    for (auto it = m_widgets.constBegin(); it != m_widgets.constEnd(); ++it) {
+        map.insert(it.key(), it.value().visible);
+    }
+    return map;
+}
+
+QStringList LayoutController::activeWidgets() const
+{
+    QStringList list;
+    for (auto it = m_widgets.constBegin(); it != m_widgets.constEnd(); ++it) {
+        if (it.value().visible) {
+            list.append(it.key());
+        }
+    }
+    return list;
+}
+
+QString LayoutController::widgetName(const QString &id) const
+{
+    if (m_widgets.contains(id)) {
+        return m_widgets.value(id).name;
+    }
+    return id;
+}
+
+QString LayoutController::widgetIcon(const QString &id) const
+{
+    if (id == QStringLiteral("pomodoro")) return QStringLiteral("qrc:/icons/lucide/timer.svg");
+    if (id == QStringLiteral("clock")) return QStringLiteral("qrc:/icons/lucide/clock.svg");
+    if (id == QStringLiteral("todo")) return QStringLiteral("qrc:/icons/lucide/list-todo.svg");
+    if (id == QStringLiteral("playback")) return QStringLiteral("qrc:/icons/lucide/music.svg");
+    if (id == QStringLiteral("playlist")) return QStringLiteral("qrc:/icons/lucide/list-music.svg");
+    return QStringLiteral("qrc:/icons/lucide/layout-grid.svg");
+}
+
+bool LayoutController::resetWidgetDimensions(const QString &id)
+{
+    if (!m_widgets.contains(id) || !m_defaultWidgets.contains(id)) {
+        return false;
+    }
+    const WidgetGridItem &def = m_defaultWidgets.value(id);
+    return resizeWidget(id, def.w, def.h);
+}
+
 QVariantMap LayoutController::widgetLayout(const QString &id) const
 {
     if (m_widgets.contains(id)) {
@@ -286,12 +345,26 @@ int LayoutController::widgetHeight(const QString &id) const
 
 int LayoutController::widgetMinWidth(const QString &id) const
 {
-    return m_widgets.value(id).minW;
+    if (m_widgets.contains(id)) {
+        if (id == QStringLiteral("pomodoro")) {
+            const WidgetGridItem &w = m_widgets.value(id);
+            return (w.w >= w.h) ? 14 : 9;
+        }
+        return m_widgets.value(id).minW;
+    }
+    return 1;
 }
 
 int LayoutController::widgetMinHeight(const QString &id) const
 {
-    return m_widgets.value(id).minH;
+    if (m_widgets.contains(id)) {
+        if (id == QStringLiteral("pomodoro")) {
+            const WidgetGridItem &w = m_widgets.value(id);
+            return (w.w >= w.h) ? 10 : 18;
+        }
+        return m_widgets.value(id).minH;
+    }
+    return 1;
 }
 
 int LayoutController::widgetMaxWidth(const QString &id) const
@@ -356,6 +429,22 @@ bool LayoutController::canResize(const QString &id, int newW, int newH) const
     if (newW < w.minW || newW > w.maxW || newH < w.minH || newH > w.maxH) {
         return false;
     }
+    if (id == QStringLiteral("pomodoro")) {
+        const int minLandscapeW = 14;
+        const int minLandscapeH = 10;
+        const int minPortraitW = 9;
+        const int minPortraitH = 18;
+
+        if (newW >= newH) {
+            if (newW < minLandscapeW || newH < minLandscapeH) {
+                return false;
+            }
+        } else {
+            if (newW < minPortraitW || newH < minPortraitH) {
+                return false;
+            }
+        }
+    }
     if (!isWithinBounds(w.x, w.y, newW, newH)) {
         return false;
     }
@@ -401,11 +490,19 @@ void LayoutController::setWidgetVisible(const QString &id, bool visible)
 
     if (m_widgets.contains(id)) {
         if (m_widgets[id].visible != visible) {
+            if (!visible && m_selectedWidgetId == id) {
+                setSelectedWidgetId(QString());
+            }
+            if (visible && (checkCollision(id, m_widgets[id].x, m_widgets[id].y, m_widgets[id].w, m_widgets[id].h) || !isWithinBounds(m_widgets[id].x, m_widgets[id].y, m_widgets[id].w, m_widgets[id].h))) {
+                QPoint pos = findAvailablePosition(m_widgets[id].w, m_widgets[id].h);
+                m_widgets[id].x = pos.x();
+                m_widgets[id].y = pos.y();
+            }
             m_widgets[id].visible = visible;
             ++m_layoutRevision;
             emit widgetChanged(id);
             emit layoutChanged();
-            saveLayout();
+            flushSaveLayout();
 
             if (m_settings) {
                 if (id == QStringLiteral("todo") && m_settings->todoVisible() != visible) {
@@ -415,6 +512,10 @@ void LayoutController::setWidgetVisible(const QString &id, bool visible)
                 } else if (id == QStringLiteral("pomodoro") && m_settings->pomodoroVisible() != visible) {
                     m_settings->setPomodoroVisible(visible);
                 }
+            }
+
+            if (visible && m_editing) {
+                setSelectedWidgetId(id);
             }
         }
     }
@@ -431,8 +532,9 @@ bool LayoutController::addWidget(const QString &id)
         return false;
     }
     WidgetGridItem &w = m_widgets[id];
-    if (w.visible) {
-        return true; // Already on desktop
+    if (m_defaultWidgets.contains(id)) {
+        if (w.w < w.minW || w.w > w.maxW) w.w = m_defaultWidgets[id].w;
+        if (w.h < w.minH || w.h > w.maxH) w.h = m_defaultWidgets[id].h;
     }
 
     // Check if current position collides with visible widgets or is out of bounds
@@ -445,12 +547,16 @@ bool LayoutController::addWidget(const QString &id)
     ++m_layoutRevision;
     emit widgetChanged(id);
     emit layoutChanged();
-    saveLayout();
+    flushSaveLayout();
 
     if (m_settings) {
         if (id == QStringLiteral("todo")) m_settings->setTodoVisible(true);
         if (id == QStringLiteral("clock")) m_settings->setClockVisible(true);
         if (id == QStringLiteral("pomodoro")) m_settings->setPomodoroVisible(true);
+    }
+
+    if (m_editing) {
+        setSelectedWidgetId(id);
     }
     return true;
 }
@@ -463,7 +569,20 @@ bool LayoutController::removeWidget(const QString &id)
     if (!m_widgets.contains(id)) {
         return false;
     }
-    setWidgetVisible(id, false);
+    if (m_selectedWidgetId == id) {
+        setSelectedWidgetId(QString());
+    }
+    m_widgets[id].visible = false;
+    ++m_layoutRevision;
+    emit widgetChanged(id);
+    emit layoutChanged();
+    flushSaveLayout();
+
+    if (m_settings) {
+        if (id == QStringLiteral("todo")) m_settings->setTodoVisible(false);
+        if (id == QStringLiteral("clock")) m_settings->setClockVisible(false);
+        if (id == QStringLiteral("pomodoro")) m_settings->setPomodoroVisible(false);
+    }
     return true;
 }
 
@@ -512,6 +631,15 @@ void LayoutController::resetLayout()
 
 void LayoutController::saveLayout()
 {
+    m_saveDebounceTimer.start();
+}
+
+void LayoutController::flushSaveLayout()
+{
+    if (m_saveDebounceTimer.isActive()) {
+        m_saveDebounceTimer.stop();
+    }
+
     QJsonObject rootObj;
     rootObj[QStringLiteral("version")] = 1;
     rootObj[QStringLiteral("gridColumns")] = gridColumns();

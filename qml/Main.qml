@@ -186,8 +186,8 @@ ApplicationWindow {
             id: todoWrapper
             widgetId: "todo"
             widgetTitle: "Study Tasks"
-            visible: settings.todoEnabled && settings.todoVisible
-            z: 90
+            widgetEnabled: settings.todoEnabled
+            z: isSelected ? 160 : 90
 
             TodoOverlay {
                 anchors.fill: parent
@@ -204,8 +204,8 @@ ApplicationWindow {
             id: clockWrapper
             widgetId: "clock"
             widgetTitle: "Focus Clock"
-            visible: settings.clockEnabled && layoutController.widgetVisible("clock")
-            z: 88
+            widgetEnabled: settings.clockEnabled
+            z: isSelected ? 160 : 88
 
             ClockOverlay {
                 anchors.fill: parent
@@ -222,12 +222,18 @@ ApplicationWindow {
             id: pomodoroWrapper
             widgetId: "pomodoro"
             widgetTitle: "Pomodoro Timer"
-            visible: settings.pomodoroEnabled && layoutController.widgetVisible("pomodoro")
-            z: 89
+            widgetEnabled: settings.pomodoroEnabled
+            z: isSelected ? 160 : 89
 
             PomodoroOverlay {
+                id: pomodoroItem
                 anchors.fill: parent
-                opacity: window.overlaysActive || layoutController.editing ? 1.0 : (settings.inactivityMode === 0 ? settings.inactivityFadeOpacity : 0.00)
+                opacity: {
+                    if (layoutController.editing || pomodoroItem.fullInterfaceVisible || window.overlaysActive) {
+                        return 1.0;
+                    }
+                    return (settings.inactivityMode === 0 ? settings.inactivityFadeOpacity : 0.00);
+                }
 
                 Behavior on opacity {
                     NumberAnimation { duration: 300; easing.type: Easing.InOutQuad }
@@ -239,6 +245,7 @@ ApplicationWindow {
         Item {
             id: overlayContainer
             anchors.fill: parent
+            z: layoutController.editing ? ((playlistWrapper.isSelected || playbackWrapper.isSelected) ? 160 : 87) : 0
             opacity: layoutController.editing ? 1.0 : window.overlayTargetOpacity
 
             Behavior on opacity {
@@ -250,6 +257,7 @@ ApplicationWindow {
                 id: playlistWrapper
                 widgetId: "playlist"
                 widgetTitle: "Tracks List"
+                z: isSelected ? 160 : 10
 
                 PlaylistOverlay {
                     anchors.fill: parent
@@ -261,6 +269,7 @@ ApplicationWindow {
                 id: playbackWrapper
                 widgetId: "playback"
                 widgetTitle: "Playback Controls"
+                z: isSelected ? 160 : 10
 
                 PlaybackOverlay {
                     anchors.fill: parent
@@ -289,6 +298,13 @@ ApplicationWindow {
                     layoutController.toggleEditing();
                 }
             }
+        }
+
+        // --- CONTEXTUAL WIDGET PROPERTIES EDITOR ---
+        ContextualWidgetEditor {
+            id: contextualWidgetEditor
+            anchors.fill: parent
+            z: 220
         }
     }
 

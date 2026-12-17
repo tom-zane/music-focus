@@ -32,8 +32,8 @@ ScrollView {
                     Layout.fillWidth: true
                     implicitHeight: 64
                     radius: 8
-                    color: (settings.wallpaperMode === 1) ? Qt.rgba(0.54, 0.71, 0.98, 0.18) : (picWallHover.hovered ? Qt.rgba(1, 1, 1, 0.07) : Qt.rgba(1, 1, 1, 0.03))
-                    border.color: (settings.wallpaperMode === 1) ? "#89b4fa" : Qt.rgba(1, 1, 1, 0.10)
+                    color: (settings.wallpaperMode === 1) ? "#504945" : (picWallHover.hovered ? Qt.rgba(1, 1, 1, 0.07) : Qt.rgba(1, 1, 1, 0.03))
+                    border.color: (settings.wallpaperMode === 1) ? "#d79921" : Qt.rgba(1, 1, 1, 0.10)
                     border.width: (settings.wallpaperMode === 1) ? 1.5 : 1
 
                     HoverHandler { id: picWallHover }
@@ -53,7 +53,7 @@ ScrollView {
                             isMask: true
                             implicitWidth: 22
                             implicitHeight: 22
-                            color: (settings.wallpaperMode === 1) ? "#89b4fa" : "#a6adc8"
+                            color: (settings.wallpaperMode === 1) ? "#d79921" : "#a89984"
                         }
 
                         ColumnLayout {
@@ -65,27 +65,27 @@ ScrollView {
                                     text: "Picture"
                                     font.pixelSize: 13
                                     font.weight: Font.Bold
-                                    color: (settings.wallpaperMode === 1) ? "#89b4fa" : "#ffffff"
+                                    color: (settings.wallpaperMode === 1) ? "#d79921" : "#ffffff"
                                 }
                                 Rectangle {
                                     visible: settings.wallpaperMode === 1
                                     implicitWidth: 40
                                     implicitHeight: 15
                                     radius: 3
-                                    color: "#89b4fa"
+                                    color: "#d79921"
                                     Text {
                                         anchors.centerIn: parent
                                         text: "ACTIVE"
                                         font.pixelSize: 8
                                         font.weight: Font.Bold
-                                        color: "#11111b"
+                                        color: "#282828"
                                     }
                                 }
                             }
                             Text {
                                 text: "Still photo collection"
                                 font.pixelSize: 10
-                                color: "#9399b2"
+                                color: "#a89984"
                             }
                         }
                     }
@@ -96,8 +96,8 @@ ScrollView {
                     Layout.fillWidth: true
                     implicitHeight: 64
                     radius: 8
-                    color: (settings.wallpaperMode === 0) ? Qt.rgba(0.54, 0.71, 0.98, 0.18) : (genWallHover.hovered ? Qt.rgba(1, 1, 1, 0.07) : Qt.rgba(1, 1, 1, 0.03))
-                    border.color: (settings.wallpaperMode === 0) ? "#89b4fa" : Qt.rgba(1, 1, 1, 0.10)
+                    color: (settings.wallpaperMode === 0) ? "#504945" : (genWallHover.hovered ? Qt.rgba(1, 1, 1, 0.07) : Qt.rgba(1, 1, 1, 0.03))
+                    border.color: (settings.wallpaperMode === 0) ? "#d79921" : Qt.rgba(1, 1, 1, 0.10)
                     border.width: (settings.wallpaperMode === 0) ? 1.5 : 1
 
                     HoverHandler { id: genWallHover }
@@ -117,7 +117,7 @@ ScrollView {
                             isMask: true
                             implicitWidth: 22
                             implicitHeight: 22
-                            color: (settings.wallpaperMode === 0) ? "#89b4fa" : "#a6adc8"
+                            color: (settings.wallpaperMode === 0) ? "#d79921" : "#a89984"
                         }
 
                         ColumnLayout {
@@ -129,27 +129,27 @@ ScrollView {
                                     text: "Generated"
                                     font.pixelSize: 13
                                     font.weight: Font.Bold
-                                    color: (settings.wallpaperMode === 0) ? "#89b4fa" : "#ffffff"
+                                    color: (settings.wallpaperMode === 0) ? "#d79921" : "#ffffff"
                                 }
                                 Rectangle {
                                     visible: settings.wallpaperMode === 0
                                     implicitWidth: 40
                                     implicitHeight: 15
                                     radius: 3
-                                    color: "#89b4fa"
+                                    color: "#d79921"
                                     Text {
                                         anchors.centerIn: parent
                                         text: "ACTIVE"
                                         font.pixelSize: 8
                                         font.weight: Font.Bold
-                                        color: "#11111b"
+                                        color: "#282828"
                                     }
                                 }
                             }
                             Text {
                                 text: "Pastel study gradients"
                                 font.pixelSize: 10
-                                color: "#9399b2"
+                                color: "#a89984"
                             }
                         }
                     }
@@ -160,8 +160,8 @@ ScrollView {
                     Layout.fillWidth: true
                     implicitHeight: 64
                     radius: 8
-                    color: (settings.wallpaperMode === 2) ? Qt.rgba(0.54, 0.71, 0.98, 0.18) : (vidWallHover.hovered ? Qt.rgba(1, 1, 1, 0.07) : Qt.rgba(1, 1, 1, 0.03))
-                    border.color: (settings.wallpaperMode === 2) ? "#89b4fa" : Qt.rgba(1, 1, 1, 0.10)
+                    color: (settings.wallpaperMode === 2) ? "#504945" : (vidWallHover.hovered ? Qt.rgba(1, 1, 1, 0.07) : Qt.rgba(1, 1, 1, 0.03))
+                    border.color: (settings.wallpaperMode === 2) ? "#d79921" : Qt.rgba(1, 1, 1, 0.10)
                     border.width: (settings.wallpaperMode === 2) ? 1.5 : 1
 
                     HoverHandler { id: vidWallHover }
@@ -181,7 +181,7 @@ ScrollView {
                             isMask: true
                             implicitWidth: 22
                             implicitHeight: 22
-                            color: (settings.wallpaperMode === 2) ? "#89b4fa" : "#a6adc8"
+                            color: (settings.wallpaperMode === 2) ? "#d79921" : "#a89984"
                         }
 
                         ColumnLayout {
@@ -193,27 +193,27 @@ ScrollView {
                                     text: "Video"
                                     font.pixelSize: 13
                                     font.weight: Font.Bold
-                                    color: (settings.wallpaperMode === 2) ? "#89b4fa" : "#ffffff"
+                                    color: (settings.wallpaperMode === 2) ? "#d79921" : "#ffffff"
                                 }
                                 Rectangle {
                                     visible: settings.wallpaperMode === 2
                                     implicitWidth: 40
                                     implicitHeight: 15
                                     radius: 3
-                                    color: "#89b4fa"
+                                    color: "#d79921"
                                     Text {
                                         anchors.centerIn: parent
                                         text: "ACTIVE"
                                         font.pixelSize: 8
                                         font.weight: Font.Bold
-                                        color: "#11111b"
+                                        color: "#282828"
                                     }
                                 }
                             }
                             Text {
                                 text: "Ambient looping video"
                                 font.pixelSize: 10
-                                color: "#9399b2"
+                                color: "#a89984"
                             }
                         }
                     }
@@ -245,7 +245,7 @@ ScrollView {
                         text: wallpaperManager.wallpapersCount + " images available"
                         font.pixelSize: 11
                         font.weight: Font.Medium
-                        color: "#cdd6f4"
+                        color: "#ebdbb2"
                     }
                 }
 
@@ -291,7 +291,7 @@ ScrollView {
                             isMask: true
                             width: 18
                             height: 18
-                            color: stillPrevBtn.enabled ? (stillPrevBtn.hovered ? "#ffffff" : "#cdd6f4") : "#45475a"
+                            color: stillPrevBtn.enabled ? (stillPrevBtn.hovered ? "#ffffff" : "#ebdbb2") : "#45475a"
                         }
                     }
 
@@ -319,7 +319,7 @@ ScrollView {
                         clip: true
                         readonly property bool isSelected: (settings.wallpaperMode === 1) && (modelData === wallpaperManager.currentWallpaperName)
                         color: Qt.rgba(0.12, 0.13, 0.18, 0.95)
-                        border.color: isSelected ? "#89b4fa" : (cardHover.hovered ? Qt.rgba(1, 1, 1, 0.35) : Qt.rgba(1, 1, 1, 0.12))
+                        border.color: isSelected ? "#d79921" : (cardHover.hovered ? Qt.rgba(1, 1, 1, 0.35) : Qt.rgba(1, 1, 1, 0.12))
                         border.width: isSelected ? 2 : 1
 
                         Image {
@@ -352,7 +352,7 @@ ScrollView {
                             text: modelData
                             font.pixelSize: 10
                             font.weight: stillCard.isSelected ? Font.Bold : Font.Normal
-                            color: stillCard.isSelected ? "#89b4fa" : "#ffffff"
+                            color: stillCard.isSelected ? "#d79921" : "#ffffff"
                             elide: Text.ElideMiddle
                         }
 
@@ -365,7 +365,7 @@ ScrollView {
                             implicitWidth: activeLabel.implicitWidth + 8
                             implicitHeight: 18
                             radius: 4
-                            color: "#89b4fa"
+                            color: "#d79921"
 
                             Text {
                                 id: activeLabel
@@ -373,7 +373,7 @@ ScrollView {
                                 text: "ACTIVE"
                                 font.pixelSize: 9
                                 font.weight: Font.Bold
-                                color: "#11111b"
+                                color: "#282828"
                             }
                         }
 
@@ -414,7 +414,7 @@ ScrollView {
                             isMask: true
                             width: 18
                             height: 18
-                            color: stillNextBtn.enabled ? (stillNextBtn.hovered ? "#ffffff" : "#cdd6f4") : "#45475a"
+                            color: stillNextBtn.enabled ? (stillNextBtn.hovered ? "#ffffff" : "#ebdbb2") : "#45475a"
                         }
                     }
 
@@ -440,7 +440,7 @@ ScrollView {
                 contentItem: Rectangle {
                     implicitHeight: 6
                     radius: 3
-                    color: stillHScrollBar.pressed ? "#89b4fa" : (stillHScrollBar.hovered ? "#b4befe" : Qt.rgba(1, 1, 1, 0.35))
+                    color: stillHScrollBar.pressed ? "#d79921" : (stillHScrollBar.hovered ? "#fabd2f" : Qt.rgba(1, 1, 1, 0.35))
                 }
                 background: Rectangle {
                     implicitHeight: 6
@@ -523,7 +523,7 @@ ScrollView {
                     text: "Gradient Style:"
                     font.pixelSize: 12
                     font.weight: Font.Medium
-                    color: "#cdd6f4"
+                    color: "#ebdbb2"
                     Layout.preferredWidth: 120
                 }
 
@@ -544,7 +544,7 @@ ScrollView {
                     text: "Gradient Seed:"
                     font.pixelSize: 12
                     font.weight: Font.Medium
-                    color: "#cdd6f4"
+                    color: "#ebdbb2"
                     Layout.preferredWidth: 120
                 }
 
@@ -553,7 +553,7 @@ ScrollView {
                     font.pixelSize: 13
                     font.weight: Font.Bold
                     font.family: "monospace"
-                    color: "#89b4fa"
+                    color: "#d79921"
                     Layout.fillWidth: true
                 }
 
@@ -594,7 +594,7 @@ ScrollView {
                         text: wallpaperManager.videosCount + " videos available"
                         font.pixelSize: 11
                         font.weight: Font.Medium
-                        color: "#cdd6f4"
+                        color: "#ebdbb2"
                     }
                 }
 
@@ -640,7 +640,7 @@ ScrollView {
                             isMask: true
                             width: 18
                             height: 18
-                            color: vidPrevBtn.enabled ? (vidPrevBtn.hovered ? "#ffffff" : "#cdd6f4") : "#45475a"
+                            color: vidPrevBtn.enabled ? (vidPrevBtn.hovered ? "#ffffff" : "#ebdbb2") : "#45475a"
                         }
                     }
 
@@ -704,7 +704,7 @@ ScrollView {
                                 source: "qrc:/icons/lucide/video.svg"
                                 implicitWidth: 32
                                 implicitHeight: 32
-                                color: "#89b4fa"
+                                color: "#d79921"
                             }
                         }
 
@@ -750,7 +750,7 @@ ScrollView {
                                 text: "ACTIVE"
                                 font.pixelSize: 9
                                 font.weight: Font.Bold
-                                color: "#11111b"
+                                color: "#282828"
                             }
                         }
 
@@ -791,7 +791,7 @@ ScrollView {
                             isMask: true
                             width: 18
                             height: 18
-                            color: vidNextBtn.enabled ? (vidNextBtn.hovered ? "#ffffff" : "#cdd6f4") : "#45475a"
+                            color: vidNextBtn.enabled ? (vidNextBtn.hovered ? "#ffffff" : "#ebdbb2") : "#45475a"
                         }
                     }
 
@@ -817,7 +817,7 @@ ScrollView {
                 contentItem: Rectangle {
                     implicitHeight: 6
                     radius: 3
-                    color: vidHScrollBar.pressed ? "#89b4fa" : (vidHScrollBar.hovered ? "#b4befe" : Qt.rgba(1, 1, 1, 0.35))
+                    color: vidHScrollBar.pressed ? "#d79921" : (vidHScrollBar.hovered ? "#fabd2f" : Qt.rgba(1, 1, 1, 0.35))
                 }
                 background: Rectangle {
                     implicitHeight: 6

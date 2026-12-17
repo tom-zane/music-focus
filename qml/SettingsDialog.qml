@@ -28,19 +28,14 @@ Popup {
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
     background: Rectangle {
-        color: Qt.rgba(0.08, 0.09, 0.14, 0.96)
+        color: "#282828"
         radius: tokens.cornerRadius
-        border.color: Qt.rgba(1, 1, 1, 0.12)
+        border.color: "#504945"
         border.width: 1
-
-        FrostedBackground {
-            targetItem: parent
-            radius: parent.radius
-        }
     }
 
     Overlay.modal: Rectangle {
-        color: Qt.rgba(0, 0, 0, 0.55)
+        color: Qt.rgba(0.08, 0.08, 0.08, 0.70)
         Behavior on opacity {
             NumberAnimation { duration: 150 }
         }
@@ -51,8 +46,15 @@ Popup {
     }
 
     function openTab(tabIndex) {
-        if (tabIndex >= 0 && tabIndex < categoryModel.count) {
+        if (typeof tabIndex === "number" && tabIndex >= 0 && tabIndex < categoryModel.count) {
             categoryList.currentIndex = tabIndex;
+        } else if (typeof tabIndex === "string") {
+            for (var i = 0; i < categoryModel.count; ++i) {
+                if (categoryModel.get(i).name.toLowerCase().indexOf(tabIndex.toLowerCase()) !== -1) {
+                    categoryList.currentIndex = i;
+                    break;
+                }
+            }
         }
         open();
     }
@@ -72,7 +74,7 @@ Popup {
     ColorDialog {
         id: colorDialog
         title: "Select Solid Background Color"
-        selectedColor: settings ? settings.solidColor : "#181926"
+        selectedColor: settings ? settings.solidColor : "#282828"
         onAccepted: {
             if (settings) {
                 settings.solidColor = selectedColor;
@@ -82,15 +84,12 @@ Popup {
 
     ListModel {
         id: categoryModel
-        ListElement { name: "General"; iconName: "qrc:/icons/lucide/settings.svg"; desc: "Directory & Inactivity" }
-        ListElement { name: "Playback"; iconName: "qrc:/icons/lucide/play.svg"; desc: "Startup & Persistence" }
-        ListElement { name: "Appearance"; iconName: "qrc:/icons/lucide/palette.svg"; desc: "Transparency & Contrast" }
-        ListElement { name: "Wallpapers"; iconName: "qrc:/icons/lucide/image.svg"; desc: "Backdrop & Dimming" }
-        ListElement { name: "Visualizer"; iconName: "qrc:/icons/lucide/activity.svg"; desc: "Reactivity & Themes" }
-        ListElement { name: "Widgets"; iconName: "qrc:/icons/lucide/layout-grid.svg"; desc: "Desktop Overlays & Tasks" }
-        ListElement { name: "Pomodoro"; iconName: "qrc:/icons/lucide/timer.svg"; desc: "Timer Presets & Sounds" }
-        ListElement { name: "History"; iconName: "qrc:/icons/lucide/activity.svg"; desc: "Focus Stats & Calendar" }
-        ListElement { name: "Help & Shortcuts"; iconName: "qrc:/icons/lucide/help-circle.svg"; desc: "Hotkeys & Guide" }
+        ListElement { name: "General"; iconName: "qrc:/icons/lucide/settings.svg"; desc: "Startup & Inactivity" }
+        ListElement { name: "Appearance"; iconName: "qrc:/icons/lucide/palette.svg"; desc: "Themes, Wallpapers & Visualizer" }
+        ListElement { name: "Playback"; iconName: "qrc:/icons/lucide/play.svg"; desc: "Library & Audio Preferences" }
+        ListElement { name: "Focus & Timer"; iconName: "qrc:/icons/lucide/timer.svg"; desc: "Intervals & Sounds" }
+        ListElement { name: "Widgets & Layout"; iconName: "qrc:/icons/lucide/layout-grid.svg"; desc: "Overlays & Desktop Grid" }
+        ListElement { name: "History & Help"; iconName: "qrc:/icons/lucide/help-circle.svg"; desc: "Stats, Shortcuts & About" }
     }
 
     ColumnLayout {
@@ -106,9 +105,9 @@ Popup {
             Rectangle {
                 implicitWidth: 32
                 implicitHeight: 32
-                radius: 8
-                color: Qt.rgba(0.54, 0.71, 0.98, 0.15)
-                border.color: Qt.rgba(0.54, 0.71, 0.98, 0.3)
+                radius: 6
+                color: "#504945"
+                border.color: "#665c54"
                 border.width: 1
 
                 Kirigami.Icon {
@@ -117,7 +116,7 @@ Popup {
                     isMask: true
                     implicitWidth: 18
                     implicitHeight: 18
-                    color: "#89b4fa"
+                    color: "#d79921"
                 }
             }
 
@@ -127,12 +126,12 @@ Popup {
                     text: "Settings"
                     font.pixelSize: tokens.fontDialogTitle
                     font.weight: Font.Bold
-                    color: "#ffffff"
+                    color: "#ebdbb2"
                 }
                 Text {
-                    text: "Distraction-free ambient music configuration"
+                    text: "Application & Study Preferences"
                     font.pixelSize: 11
-                    color: "#9399b2"
+                    color: "#a89984"
                 }
             }
 
@@ -148,9 +147,9 @@ Popup {
                 onClicked: root.close()
 
                 background: Rectangle {
-                    radius: 16
-                    color: closeBtn.hovered ? Qt.rgba(1, 1, 1, 0.14) : "transparent"
-                    border.color: closeBtn.activeFocus ? "#89b4fa" : "transparent"
+                    radius: 6
+                    color: closeBtn.hovered ? "#504945" : "transparent"
+                    border.color: closeBtn.activeFocus ? "#d79921" : "transparent"
                     border.width: 1
                     Behavior on color { ColorAnimation { duration: 120 } }
                 }
@@ -162,7 +161,7 @@ Popup {
                         isMask: true
                         implicitWidth: 16
                         implicitHeight: 16
-                        color: closeBtn.hovered ? "#ffffff" : "#a6adc8"
+                        color: closeBtn.hovered ? "#ebdbb2" : "#a89984"
                     }
                 }
             }
@@ -171,8 +170,8 @@ Popup {
         // Horizontal Separator
         Rectangle {
             Layout.fillWidth: true
-            height: 1
-            color: Qt.rgba(1, 1, 1, 0.08)
+            implicitHeight: 1
+            color: "#504945"
         }
 
         // Main Two-Column Layout (Sidebar + Content Stack)
@@ -185,9 +184,9 @@ Popup {
             Rectangle {
                 Layout.preferredWidth: tokens.sidebarWidth
                 Layout.fillHeight: true
-                color: Qt.rgba(0, 0, 0, 0.22)
-                radius: 10
-                border.color: Qt.rgba(1, 1, 1, 0.06)
+                color: "#1d2021"
+                radius: 8
+                border.color: "#3c3836"
                 border.width: 1
 
                 ListView {
@@ -202,16 +201,16 @@ Popup {
 
                     delegate: Rectangle {
                         width: categoryList.width
-                        height: 40
-                        radius: 8
+                        height: 42
+                        radius: 6
                         readonly property bool isSelected: index === categoryList.currentIndex
 
                         color: {
-                            if (isSelected) return Qt.rgba(0.54, 0.71, 0.98, 0.20);
-                            if (navHover.hovered) return Qt.rgba(1, 1, 1, 0.06);
+                            if (isSelected) return "#3c3836";
+                            if (navHover.hovered) return "#282828";
                             return "transparent";
                         }
-                        border.color: isSelected ? "#89b4fa" : "transparent"
+                        border.color: isSelected ? "#d79921" : (navHover.hovered ? "#504945" : "transparent")
                         border.width: 1
 
                         HoverHandler { id: navHover }
@@ -228,7 +227,7 @@ Popup {
                                 isMask: true
                                 implicitWidth: 16
                                 implicitHeight: 16
-                                color: isSelected ? "#89b4fa" : (navHover.hovered ? "#ffffff" : "#a6adc8")
+                                color: isSelected ? "#d79921" : (navHover.hovered ? "#ebdbb2" : "#a89984")
                             }
 
                             ColumnLayout {
@@ -237,8 +236,8 @@ Popup {
                                 Text {
                                     text: model.name
                                     font.pixelSize: 12
-                                    font.weight: isSelected ? Font.DemiBold : Font.Normal
-                                    color: isSelected ? "#ffffff" : (navHover.hovered ? "#ffffff" : "#cdd6f4")
+                                    font.weight: isSelected ? Font.Bold : Font.Normal
+                                    color: isSelected ? "#ebdbb2" : (navHover.hovered ? "#ebdbb2" : "#a89984")
                                     elide: Text.ElideRight
                                     Layout.fillWidth: true
                                 }
@@ -248,7 +247,7 @@ Popup {
                 }
             }
 
-            // Right Content Area (StackLayout of the 7 Pages)
+            // Right Content Area (StackLayout of the 6 Clean Pages)
             StackLayout {
                 id: contentStack
                 Layout.fillWidth: true
@@ -260,47 +259,29 @@ Popup {
                     id: generalTab
                 }
 
-                // 1: Playback
+                // 1: Appearance (with sub-tabs for Themes, Wallpapers & Visualizer)
+                SettingsAppearanceTab {
+                    id: appearanceTab
+                }
+
+                // 2: Playback (Library & Audio)
                 SettingsPlaybackTab {
                     id: playbackTab
                 }
 
-                // 2: Appearance
-                SettingsAppearanceTab {
-                    id: appearanceTab
-                    onNavigateToWallpapers: {
-                        categoryList.currentIndex = 3;
-                    }
-                }
-
-                // 3: Wallpapers (Preserving the Approved Carousel)
-                SettingsWallpapersTab {
-                    id: wallpapersTab
-                }
-
-                // 4: Visualizer
-                SettingsVisualizerTab {
-                    id: visualizerTab
-                }
-
-                // 5: Widgets
-                SettingsWidgetsTab {
-                    id: widgetsTab
-                }
-
-                // 6: Pomodoro
+                // 3: Focus & Timer (Durations, Presets & Sounds)
                 SettingsPomodoroTab {
                     id: pomodoroTab
                 }
 
-                // 7: History
-                SettingsHistoryTab {
-                    id: historyTab
+                // 4: Widgets & Layout (Availability & Grid Layout Inspector)
+                SettingsWidgetsTab {
+                    id: widgetsTab
                 }
 
-                // 8: Help & Shortcuts
-                SettingsHelpTab {
-                    id: helpTab
+                // 5: History & Help (Stats, Shortcuts Cheatsheet & About)
+                SettingsHistoryTab {
+                    id: historyTab
                 }
             }
         }
@@ -351,7 +332,7 @@ Popup {
             source: "qrc:/icons/lucide/arrow-down-right.svg"
             isMask: true
             opacity: resizeGrip.containsMouse || resizeGrip.pressed ? 0.90 : 0.40
-            color: resizeGrip.containsMouse || resizeGrip.pressed ? "#89b4fa" : "#a6adc8"
+            color: resizeGrip.containsMouse || resizeGrip.pressed ? "#d79921" : "#a89984"
         }
     }
 }

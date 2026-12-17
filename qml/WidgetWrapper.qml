@@ -17,12 +17,16 @@ Item {
     readonly property real usableWidth: Math.max(1, parent ? (parent.width - insetLeft - insetRight) : 1000)
     readonly property real usableHeight: Math.max(1, parent ? (parent.height - insetTop - insetBottom) : 600)
 
+    property bool widgetEnabled: true
+
     // Grid coordinates synced reactively from LayoutController
     property int gridX: layoutController.widgetX(widgetId)
     property int gridY: layoutController.widgetY(widgetId)
     property int gridW: layoutController.widgetWidth(widgetId)
     property int gridH: layoutController.widgetHeight(widgetId)
-    property bool widgetVisible: layoutController.widgetVisible(widgetId)
+    property bool widgetVisible: (layoutController.widgetVisibility && layoutController.widgetVisibility[widgetId] !== undefined)
+        ? layoutController.widgetVisibility[widgetId]
+        : layoutController.widgetVisible(widgetId)
 
     readonly property bool isSelected: layoutController.editing && layoutController.selectedWidgetId === widgetId
     readonly property bool isEditing: layoutController.editing
@@ -32,7 +36,9 @@ Item {
         gridY = layoutController.widgetY(widgetId);
         gridW = layoutController.widgetWidth(widgetId);
         gridH = layoutController.widgetHeight(widgetId);
-        widgetVisible = layoutController.widgetVisible(widgetId);
+        widgetVisible = (layoutController.widgetVisibility && layoutController.widgetVisibility[widgetId] !== undefined)
+            ? layoutController.widgetVisibility[widgetId]
+            : layoutController.widgetVisible(widgetId);
     }
 
     Component.onCompleted: syncFromLayout()
@@ -55,7 +61,7 @@ Item {
     width: Math.max(1, Math.round(layoutController.gridToPixelWidth(gridW, usableWidth)))
     height: Math.max(1, Math.round(layoutController.gridToPixelHeight(gridH, usableHeight)))
 
-    visible: widgetVisible
+    visible: widgetEnabled && widgetVisible
 
     default property alias content: contentPlaceholder.data
 
@@ -76,18 +82,29 @@ Item {
         // Tap on widget in edit mode selects it
         MouseArea {
             anchors.fill: parent
-            enabled: root.isEditing && !dragArea.drag.active && !resizeArea.drag.active
+            enabled: root.isEditing && !dragArea.isDragging && !resizeArea.isResizing
             onClicked: {
                 layoutController.selectedWidgetId = root.widgetId;
             }
         }
 
+        // Outer Glow / Halo for Active Selection
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: -3
+            radius: 11
+            color: "transparent"
+            border.color: root.isSelected ? Qt.rgba(0.54, 0.71, 0.98, 0.45) : "transparent"
+            border.width: root.isSelected ? 1.5 : 0
+            visible: root.isSelected
+        }
+
         // Occupied Grid Area Outline
         Rectangle {
             anchors.fill: parent
-            color: root.isSelected ? Qt.rgba(0.54, 0.71, 0.98, 0.12) : Qt.rgba(0.54, 0.71, 0.98, 0.04)
+            color: root.isSelected ? Qt.rgba(0.54, 0.71, 0.98, 0.14) : Qt.rgba(0.54, 0.71, 0.98, 0.04)
             border.color: root.isSelected ? "#89b4fa" : Qt.rgba(0.54, 0.71, 0.98, 0.45)
-            border.width: root.isSelected ? 2 : 1
+            border.width: root.isSelected ? 2.5 : 1
             radius: 8
 
             // Top-left Info Badge showing title and grid dimensions
@@ -107,10 +124,18 @@ Item {
                     anchors.centerIn: parent
                     spacing: 4
 
+                    Kirigami.Icon {
+                        source: layoutController.widgetIcon(root.widgetId)
+                        isMask: true
+                        implicitWidth: 12
+                        implicitHeight: 12
+                        color: root.isSelected ? "#11111b" : "#89b4fa"
+                    }
+
                     Text {
-                        text: (root.widgetTitle.length > 0 ? root.widgetTitle : root.widgetId) + " • (" + root.gridX + ", " + root.gridY + ") [" + root.gridW + "×" + root.gridH + "]"
+                        text: (root.widgetTitle.length > 0 ? root.widgetTitle : layoutController.widgetName(root.widgetId)) + " • (" + root.gridX + ", " + root.gridY + ") [" + root.gridW + "×" + root.gridH + "]"
                         font.pixelSize: 10
-                        font.weight: Font.DemiBold
+                        font.weight: Font.Bold
                         color: root.isSelected ? "#11111b" : "#cdd6f4"
                     }
                 }
@@ -127,8 +152,8 @@ Item {
             implicitWidth: 28
             implicitHeight: 28
             radius: 14
-            color: dragArea.drag.active ? "#a6e3a1" : (dragArea.containsMouse ? contrastManager.accentColor : (contrastManager.isDark ? Qt.rgba(0.12, 0.13, 0.18, 0.95) : Qt.rgba(0.95, 0.96, 0.98, 0.95)))
-            border.color: dragArea.drag.active ? "#ffffff" : (dragArea.containsMouse ? "#ffffff" : (contrastManager.isDark ? Qt.rgba(1, 1, 1, 0.40) : Qt.rgba(0, 0, 0, 0.30)))
+            color: dragArea.isDragging ? "#a6e3a1" : (dragArea.containsMouse ? contrastManager.accentColor : (contrastManager.isDark ? Qt.rgba(0.12, 0.13, 0.18, 0.95) : Qt.rgba(0.95, 0.96, 0.98, 0.95)))
+            border.color: dragArea.isDragging ? "#ffffff" : (dragArea.containsMouse ? "#ffffff" : (contrastManager.isDark ? Qt.rgba(1, 1, 1, 0.40) : Qt.rgba(0, 0, 0, 0.30)))
             border.width: 1.5
             z: 20
 
@@ -138,11 +163,11 @@ Item {
                 isMask: true
                 implicitWidth: 16
                 implicitHeight: 16
-                color: (dragArea.drag.active || dragArea.containsMouse) ? "#11111b" : contrastManager.primaryTextColor
+                color: (dragArea.isDragging || dragArea.containsMouse) ? "#11111b" : contrastManager.primaryTextColor
             }
 
             ToolTip.text: "Drag anchor to move widget (snaps to grid)"
-            ToolTip.visible: dragArea.containsMouse && !dragArea.drag.active
+            ToolTip.visible: dragArea.containsMouse && !dragArea.isDragging
 
             MouseArea {
                 id: dragArea
@@ -150,6 +175,7 @@ Item {
                 hoverEnabled: true
                 cursorShape: Qt.SizeAllCursor
 
+                property bool isDragging: false
                 property real pressMouseParentX: 0
                 property real pressMouseParentY: 0
                 property real pressRootX: 0
@@ -158,14 +184,9 @@ Item {
                 property int currentProposedGridY: root.gridY
                 property bool canDrop: true
 
-                drag.target: dummyDragTarget
-                drag.axis: Drag.XAndYAxis
-
-                Item {
-                    id: dummyDragTarget
-                }
-
                 onPressed: (mouse) => {
+                    mouse.accepted = true;
+                    isDragging = true;
                     layoutController.selectedWidgetId = root.widgetId;
                     var parentPt = mapToItem(root.parent, mouse.x, mouse.y);
                     pressMouseParentX = parentPt.x;
@@ -179,7 +200,7 @@ Item {
                 }
 
                 onPositionChanged: (mouse) => {
-                    if (drag.active) {
+                    if (isDragging) {
                         var curParentPt = mapToItem(root.parent, mouse.x, mouse.y);
                         var deltaX = curParentPt.x - pressMouseParentX;
                         var deltaY = curParentPt.y - pressMouseParentY;
@@ -209,6 +230,7 @@ Item {
                 }
 
                 onReleased: {
+                    isDragging = false;
                     movePreviewGhost.visible = false;
                     if (canDrop) {
                         var changed = layoutController.moveWidget(root.widgetId, currentProposedGridX, currentProposedGridY);
@@ -216,6 +238,11 @@ Item {
                             root.syncFromLayout();
                         }
                     }
+                }
+
+                onCanceled: {
+                    isDragging = false;
+                    movePreviewGhost.visible = false;
                 }
             }
         }
@@ -230,8 +257,8 @@ Item {
             implicitWidth: 26
             implicitHeight: 26
             radius: 6
-            color: resizeArea.drag.active ? "#a6e3a1" : (resizeArea.containsMouse ? contrastManager.accentColor : (contrastManager.isDark ? Qt.rgba(0.12, 0.13, 0.18, 0.95) : Qt.rgba(0.95, 0.96, 0.98, 0.95)))
-            border.color: resizeArea.drag.active ? "#ffffff" : (resizeArea.containsMouse ? "#ffffff" : (contrastManager.isDark ? Qt.rgba(1, 1, 1, 0.40) : Qt.rgba(0, 0, 0, 0.30)))
+            color: resizeArea.isResizing ? "#a6e3a1" : (resizeArea.containsMouse ? contrastManager.accentColor : (contrastManager.isDark ? Qt.rgba(0.12, 0.13, 0.18, 0.95) : Qt.rgba(0.95, 0.96, 0.98, 0.95)))
+            border.color: resizeArea.isResizing ? "#ffffff" : (resizeArea.containsMouse ? "#ffffff" : (contrastManager.isDark ? Qt.rgba(1, 1, 1, 0.40) : Qt.rgba(0, 0, 0, 0.30)))
             border.width: 1.5
             z: 20
 
@@ -241,11 +268,11 @@ Item {
                 isMask: true
                 implicitWidth: 15
                 implicitHeight: 15
-                color: (resizeArea.drag.active || resizeArea.containsMouse) ? "#11111b" : contrastManager.primaryTextColor
+                color: (resizeArea.isResizing || resizeArea.containsMouse) ? "#11111b" : contrastManager.primaryTextColor
             }
 
             ToolTip.text: "Drag handle to resize width and height (snaps to grid)"
-            ToolTip.visible: resizeArea.containsMouse && !resizeArea.drag.active
+            ToolTip.visible: resizeArea.containsMouse && !resizeArea.isResizing
 
             MouseArea {
                 id: resizeArea
@@ -253,6 +280,7 @@ Item {
                 hoverEnabled: true
                 cursorShape: Qt.SizeFDiagCursor
 
+                property bool isResizing: false
                 property real pressMouseParentX: 0
                 property real pressMouseParentY: 0
                 property real pressRootW: root.width
@@ -261,14 +289,9 @@ Item {
                 property int currentProposedGridH: root.gridH
                 property bool canResizeDrop: true
 
-                drag.target: dummyResizeTarget
-                drag.axis: Drag.XAndYAxis
-
-                Item {
-                    id: dummyResizeTarget
-                }
-
                 onPressed: (mouse) => {
+                    mouse.accepted = true;
+                    isResizing = true;
                     layoutController.selectedWidgetId = root.widgetId;
                     var parentPt = mapToItem(root.parent, mouse.x, mouse.y);
                     pressMouseParentX = parentPt.x;
@@ -282,7 +305,7 @@ Item {
                 }
 
                 onPositionChanged: (mouse) => {
-                    if (drag.active) {
+                    if (isResizing) {
                         var curParentPt = mapToItem(root.parent, mouse.x, mouse.y);
                         var deltaW = curParentPt.x - pressMouseParentX;
                         var deltaH = curParentPt.y - pressMouseParentY;
@@ -293,8 +316,12 @@ Item {
                         var proposedGw = layoutController.pixelToGridWidth(proposedPixelW, root.usableWidth);
                         var proposedGh = layoutController.pixelToGridHeight(proposedPixelH, root.usableHeight);
 
-                        var minW = layoutController.widgetMinWidth(root.widgetId);
-                        var minH = layoutController.widgetMinHeight(root.widgetId);
+                        var minW = (root.widgetId === "pomodoro")
+                            ? (proposedGw >= proposedGh ? 14 : 9)
+                            : layoutController.widgetMinWidth(root.widgetId);
+                        var minH = (root.widgetId === "pomodoro")
+                            ? (proposedGw >= proposedGh ? 10 : 18)
+                            : layoutController.widgetMinHeight(root.widgetId);
                         var maxW = layoutController.widgetMaxWidth(root.widgetId);
                         var maxH = layoutController.widgetMaxHeight(root.widgetId);
 
@@ -321,6 +348,7 @@ Item {
                 }
 
                 onReleased: {
+                    isResizing = false;
                     resizePreviewGhost.visible = false;
                     if (canResizeDrop) {
                         var changed = layoutController.resizeWidget(root.widgetId, currentProposedGridW, currentProposedGridH);
@@ -328,6 +356,11 @@ Item {
                             root.syncFromLayout();
                         }
                     }
+                }
+
+                onCanceled: {
+                    isResizing = false;
+                    resizePreviewGhost.visible = false;
                 }
             }
         }

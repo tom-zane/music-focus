@@ -17,65 +17,62 @@ ScrollView {
 
     ColumnLayout {
         width: root.availableWidth
-        spacing: 16
+        spacing: 14
 
-        // Top Action Bar
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 12
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.minimumWidth: 100
-                spacing: 2
-                Text {
-                    text: "Pomodoro System Configuration"
-                    font.pixelSize: 14
-                    font.weight: Font.Bold
-                    color: "#89b4fa"
-                    Layout.fillWidth: true
-                    elide: Text.ElideRight
-                }
-                Text {
-                    text: "Configure focus sessions, custom interval presets, completion sounds, and visual breathing"
-                    font.pixelSize: 11
-                    color: "#9399b2"
-                    Layout.fillWidth: true
-                    wrapMode: Text.WordWrap
-                }
-            }
-
-            SettingsButton {
-                text: "Restore Defaults"
-                iconSource: "qrc:/icons/lucide/rotate-ccw.svg"
-                Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
-                onClicked: {
-                    if (pomodoroManager) {
-                        pomodoroManager.restoreDefaultPresets();
-                    }
-                    if (settings) {
-                        settings.pomodoroBreathingEnabled = true;
-                        settings.pomodoroBreathingSpeed = 1.0;
-                        settings.pomodoroBreathingIntensity = 0.7;
-                        settings.pomodoroSoundEnabled = true;
-                        settings.pomodoroSoundStyle = 0;
-                        settings.pomodoroSoundVolume = 0.8;
-                        settings.pomodoroAutoStartBreaks = false;
-                        settings.pomodoroAutoStartFocus = false;
-                    }
-                }
-            }
-        }
-
-        // =====================================================================
-        // 1. TIMER PRESETS SECTION
-        // =====================================================================
+        // 1. Durations & Interval Presets Card
         SettingsCard {
-            title: "Timer Presets & Durations"
-            description: "Choose an established interval combination or create custom durations"
+            title: "Focus & Break Intervals"
+            description: "Default session countdown lengths and established study interval presets"
             iconSource: "qrc:/icons/lucide/timer.svg"
 
-            // Active Preset Selector Cards
+            // Two-column layout for Focus and Break duration sliders
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 16
+
+                SettingsSlider {
+                    Layout.fillWidth: true
+                    title: "Focus Duration"
+                    description: "Target study interval"
+                    from: 5
+                    to: 120
+                    stepSize: 5
+                    value: settings ? settings.pomodoroFocusDuration : 25
+                    valueText: Math.round(value) + " min"
+                    onMoved: function(v) {
+                        if (settings) settings.pomodoroFocusDuration = Math.round(v);
+                    }
+                }
+
+                SettingsSlider {
+                    Layout.fillWidth: true
+                    title: "Break Duration"
+                    description: "Rest interval length"
+                    from: 1
+                    to: 30
+                    stepSize: 1
+                    value: settings ? settings.pomodoroBreakDuration : 5
+                    valueText: Math.round(value) + " min"
+                    onMoved: function(v) {
+                        if (settings) settings.pomodoroBreakDuration = Math.round(v);
+                    }
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                implicitHeight: 1
+                color: "#504945"
+            }
+
+            Text {
+                text: "Interval Presets"
+                font.pixelSize: 12
+                font.weight: Font.DemiBold
+                color: "#ebdbb2"
+            }
+
+            // Presets Cards Grid
             GridLayout {
                 Layout.fillWidth: true
                 columns: Math.max(1, Math.min(3, Math.floor(root.availableWidth / 220)))
@@ -87,108 +84,51 @@ ScrollView {
 
                     Rectangle {
                         Layout.fillWidth: true
-                        implicitHeight: 64
-                        radius: 8
+                        implicitHeight: 52
+                        radius: 6
                         readonly property bool isSelected: pomodoroManager && pomodoroManager.activePresetIndex === index
 
-                        color: isSelected
-                            ? Qt.rgba(0.54, 0.71, 0.98, 0.18)
-                            : (presetCardHover.hovered ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(1, 1, 1, 0.03))
-                        border.color: isSelected ? "#89b4fa" : Qt.rgba(1, 1, 1, 0.10)
+                        color: isSelected ? "#504945" : (presetHover.hovered ? "#32302f" : "#282828")
+                        border.color: isSelected ? "#d79921" : "#504945"
                         border.width: isSelected ? 1.5 : 1
 
-                        HoverHandler { id: presetCardHover }
+                        HoverHandler { id: presetHover }
                         TapHandler {
                             onTapped: {
-                                if (pomodoroManager) {
-                                    pomodoroManager.selectPreset(index);
-                                }
+                                if (pomodoroManager) pomodoroManager.selectPreset(index);
                             }
                         }
 
                         RowLayout {
                             anchors.fill: parent
-                            anchors.margins: 10
-                            spacing: 10
+                            anchors.margins: 8
+                            spacing: 8
 
                             Kirigami.Icon {
                                 source: isSelected ? "qrc:/icons/lucide/check.svg" : "qrc:/icons/lucide/timer.svg"
                                 isMask: true
-                                implicitWidth: 18
-                                implicitHeight: 18
-                                color: isSelected ? "#89b4fa" : "#a6adc8"
+                                implicitWidth: 16
+                                implicitHeight: 16
+                                color: isSelected ? "#d79921" : "#a89984"
                             }
 
                             ColumnLayout {
                                 Layout.fillWidth: true
-                                spacing: 2
+                                spacing: 1
 
                                 Text {
                                     text: modelData.name
                                     font.pixelSize: 12
-                                    font.weight: isSelected ? Font.Bold : Font.DemiBold
-                                    color: isSelected ? "#ffffff" : "#cdd6f4"
+                                    font.weight: isSelected ? Font.Bold : Font.Medium
+                                    color: isSelected ? "#ebdbb2" : "#d5c4a1"
                                     elide: Text.ElideRight
                                     Layout.fillWidth: true
                                 }
 
                                 Text {
-                                    text: modelData.focusDurationMinutes + "m Focus • " + modelData.breakDurationMinutes + "m Break"
+                                    text: modelData.focusDurationMinutes + "m focus / " + modelData.breakDurationMinutes + "m break"
                                     font.pixelSize: 10
-                                    color: isSelected ? "#89b4fa" : "#9399b2"
-                                }
-                            }
-
-                            // Edit / Rename button for custom presets
-                            ToolButton {
-                                visible: !modelData.isDefault
-                                implicitWidth: 26
-                                implicitHeight: 26
-                                ToolTip.text: "Rename or edit preset"
-                                ToolTip.visible: hovered
-                                onClicked: {
-                                    root.editIndex = index;
-                                    editNameInput.text = modelData.name;
-                                    editFocusSpin.value = modelData.focusDurationMinutes;
-                                    editBreakSpin.value = modelData.breakDurationMinutes;
-                                    editPresetBox.visible = true;
-                                    customPresetBox.visible = false;
-                                }
-                                background: Rectangle {
-                                    radius: 13
-                                    color: parent.hovered ? Qt.rgba(0.54, 0.71, 0.98, 0.20) : "transparent"
-                                }
-                                contentItem: Kirigami.Icon {
-                                    source: "qrc:/icons/lucide/pencil.svg"
-                                    isMask: true
-                                    color: parent.hovered ? "#89b4fa" : "#a6adc8"
-                                    implicitWidth: 14
-                                    implicitHeight: 14
-                                }
-                            }
-
-                            // Delete button for custom presets
-                            ToolButton {
-                                visible: !modelData.isDefault
-                                implicitWidth: 26
-                                implicitHeight: 26
-                                ToolTip.text: "Delete custom preset"
-                                ToolTip.visible: hovered
-                                onClicked: {
-                                    if (pomodoroManager) {
-                                        pomodoroManager.deleteCustomPreset(index);
-                                    }
-                                }
-                                background: Rectangle {
-                                    radius: 13
-                                    color: parent.hovered ? Qt.rgba(0.95, 0.54, 0.66, 0.20) : "transparent"
-                                }
-                                contentItem: Kirigami.Icon {
-                                    source: "qrc:/icons/lucide/trash-2.svg"
-                                    isMask: true
-                                    color: parent.hovered ? "#f38ba8" : "#6c7086"
-                                    implicitWidth: 14
-                                    implicitHeight: 14
+                                    color: "#a89984"
                                 }
                             }
                         }
@@ -196,214 +136,82 @@ ScrollView {
                 }
             }
 
-            // Create Custom Preset Button & Drawer
+            // Add Custom Preset Row
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 10
+                spacing: 8
 
                 SettingsButton {
-                    text: customPresetBox.visible ? "Cancel New Preset" : "Add Custom Preset..."
+                    text: customPresetBox.visible ? "Cancel Custom Preset" : "Add Custom Preset..."
                     iconSource: customPresetBox.visible ? "qrc:/icons/lucide/x.svg" : "qrc:/icons/lucide/plus.svg"
                     onClicked: {
                         customPresetBox.visible = !customPresetBox.visible;
-                        if (customPresetBox.visible) {
-                            editPresetBox.visible = false;
-                        }
+                    }
+                }
+
+                SettingsButton {
+                    text: "Restore Defaults"
+                    iconSource: "qrc:/icons/lucide/rotate-ccw.svg"
+                    onClicked: {
+                        if (pomodoroManager) pomodoroManager.restoreDefaultPresets();
                     }
                 }
 
                 Item { Layout.fillWidth: true }
             }
 
-            // Inline Custom Preset Edit Form
-            Rectangle {
-                id: editPresetBox
-                visible: false
-                Layout.fillWidth: true
-                implicitHeight: editFormCol.implicitHeight + 20
-                radius: 8
-                color: Qt.rgba(0, 0, 0, 0.25)
-                border.color: Qt.rgba(0.65, 0.89, 0.63, 0.4)
-                border.width: 1
-
-                ColumnLayout {
-                    id: editFormCol
-                    anchors.fill: parent
-                    anchors.margins: 12
-                    spacing: 10
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        Text {
-                            text: "Rename / Edit Custom Preset"
-                            font.pixelSize: 12
-                            font.weight: Font.Bold
-                            color: "#a6e3a1"
-                        }
-                        Item { Layout.fillWidth: true }
-                        ToolButton {
-                            implicitWidth: 22
-                            implicitHeight: 22
-                            onClicked: editPresetBox.visible = false
-                            contentItem: Kirigami.Icon {
-                                source: "qrc:/icons/lucide/x.svg"
-                                isMask: true
-                                color: "#9399b2"
-                                implicitWidth: 12
-                                implicitHeight: 12
-                            }
-                        }
-                    }
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: 12
-
-                        TextField {
-                            id: editNameInput
-                            Layout.fillWidth: true
-                            placeholderText: "Preset name"
-                            font.pixelSize: 11
-                            color: "#ffffff"
-                            background: Rectangle {
-                                radius: 6
-                                color: Qt.rgba(1, 1, 1, 0.08)
-                                border.color: editNameInput.activeFocus ? "#a6e3a1" : Qt.rgba(1, 1, 1, 0.15)
-                                border.width: 1
-                            }
-                        }
-
-                        RowLayout {
-                            spacing: 4
-                            Text { text: "Focus:"; font.pixelSize: 11; color: "#cdd6f4" }
-                            SpinBox {
-                                id: editFocusSpin
-                                from: 1
-                                to: 180
-                                editable: true
-                                implicitWidth: 90
-                            }
-                            Text { text: "min"; font.pixelSize: 11; color: "#9399b2" }
-                        }
-
-                        RowLayout {
-                            spacing: 4
-                            Text { text: "Break:"; font.pixelSize: 11; color: "#cdd6f4" }
-                            SpinBox {
-                                id: editBreakSpin
-                                from: 1
-                                to: 60
-                                editable: true
-                                implicitWidth: 85
-                            }
-                            Text { text: "min"; font.pixelSize: 11; color: "#9399b2" }
-                        }
-
-                        SettingsButton {
-                            isPrimary: true
-                            text: "Update"
-                            iconSource: "qrc:/icons/lucide/check.svg"
-                            onClicked: {
-                                var name = editNameInput.text.trim();
-                                if (name.length > 0 && pomodoroManager && root.editIndex >= 0) {
-                                    pomodoroManager.updateCustomPreset(root.editIndex, name, editFocusSpin.value, editBreakSpin.value);
-                                    editPresetBox.visible = false;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Inline Custom Preset Creation Form
+            // Expandable Custom Preset Form
             Rectangle {
                 id: customPresetBox
                 visible: false
                 Layout.fillWidth: true
-                implicitHeight: customFormCol.implicitHeight + 20
-                radius: 8
-                color: Qt.rgba(0, 0, 0, 0.25)
-                border.color: Qt.rgba(0.54, 0.71, 0.98, 0.3)
+                implicitHeight: customPresetCol.implicitHeight + 16
+                radius: 6
+                color: "#282828"
+                border.color: "#504945"
                 border.width: 1
 
                 ColumnLayout {
-                    id: customFormCol
+                    id: customPresetCol
                     anchors.fill: parent
-                    anchors.margins: 12
-                    spacing: 10
-
-                    Text {
-                        text: "Create Custom Preset"
-                        font.pixelSize: 12
-                        font.weight: Font.Bold
-                        color: "#ffffff"
-                    }
+                    anchors.margins: 10
+                    spacing: 8
 
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: 12
+                        spacing: 8
 
                         TextField {
                             id: presetNameInput
                             Layout.fillWidth: true
-                            placeholderText: "Preset name (e.g. Deep Work 90)"
+                            placeholderText: "Preset Name (e.g. Deep Work 90)"
                             font.pixelSize: 11
-                            color: "#ffffff"
+                            color: "#ebdbb2"
                             background: Rectangle {
-                                radius: 6
-                                color: Qt.rgba(1, 1, 1, 0.08)
-                                border.color: presetNameInput.activeFocus ? "#89b4fa" : Qt.rgba(1, 1, 1, 0.15)
+                                radius: 4
+                                color: "#3c3836"
+                                border.color: presetNameInput.activeFocus ? "#d79921" : "#504945"
                                 border.width: 1
                             }
                         }
 
-                        RowLayout {
-                            spacing: 4
-                            Text {
-                                text: "Focus:"
-                                font.pixelSize: 11
-                                color: "#cdd6f4"
-                            }
-                            SpinBox {
-                                id: customFocusSpin
-                                from: 1
-                                to: 180
-                                value: 45
-                                editable: true
-                                implicitWidth: 90
-                            }
-                            Text {
-                                text: "min"
-                                font.pixelSize: 11
-                                color: "#9399b2"
-                            }
+                        SpinBox {
+                            id: customFocusSpin
+                            from: 5
+                            to: 180
+                            value: 45
                         }
 
-                        RowLayout {
-                            spacing: 4
-                            Text {
-                                text: "Break:"
-                                font.pixelSize: 11
-                                color: "#cdd6f4"
-                            }
-                            SpinBox {
-                                id: customBreakSpin
-                                from: 1
-                                to: 60
-                                value: 15
-                                editable: true
-                                implicitWidth: 85
-                            }
-                            Text {
-                                text: "min"
-                                font.pixelSize: 11
-                                color: "#9399b2"
-                            }
+                        SpinBox {
+                            id: customBreakSpin
+                            from: 1
+                            to: 60
+                            value: 10
                         }
 
                         SettingsButton {
                             isPrimary: true
-                            text: "Save Preset"
+                            text: "Save"
                             iconSource: "qrc:/icons/lucide/check.svg"
                             onClicked: {
                                 var name = presetNameInput.text.trim();
@@ -417,107 +225,73 @@ ScrollView {
                     }
                 }
             }
-
-            // Helpful note regarding live session protection
-            SettingsInfoBox {
-                text: "Changing a preset while a session is running applies automatically to the subsequent phase to prevent disrupting your focus."
-                iconSource: "qrc:/icons/lucide/info.svg"
-            }
         }
 
-        // =====================================================================
-        // 2. APPEARANCE AND BREATHING ANIMATION
-        // =====================================================================
+        // 2. Session Transitions & Automation
         SettingsCard {
-            title: "Appearance & Breathing Animation"
-            description: "Subtle ambient animations for the translucent floating timer"
-            iconSource: "qrc:/icons/lucide/palette.svg"
+            title: "Session Transitions"
+            description: "Automatic progression between focus sessions and scheduled breaks"
+            iconSource: "qrc:/icons/lucide/repeat.svg"
 
             SettingsToggle {
-                title: "Breathing Glow Animation"
-                description: "Subtly increases and decreases green glow during running focus sessions"
-                checked: settings ? settings.pomodoroBreathingEnabled : true
+                title: "Auto-Start Breaks"
+                description: "Immediately start break countdown when a focus session finishes"
+                checked: settings ? settings.pomodoroAutoStartBreaks : false
                 onToggled: function(c) {
-                    if (settings) settings.pomodoroBreathingEnabled = c;
+                    if (settings) settings.pomodoroAutoStartBreaks = c;
                 }
             }
 
-            SettingsSlider {
-                title: "Breathing Speed"
-                description: "Speed cycle of the gentle breathing luminescence"
-                from: 0.5
-                to: 2.0
-                stepSize: 0.25
-                value: settings ? settings.pomodoroBreathingSpeed : 1.0
-                valueText: value <= 0.75 ? "Relaxed (Slow)" : (value >= 1.5 ? "Brisk (Fast)" : "Normal")
-                enabled: settings ? settings.pomodoroBreathingEnabled : true
-                onMoved: function(v) {
-                    if (settings) settings.pomodoroBreathingSpeed = Math.round(v * 100) / 100;
-                }
+            Rectangle {
+                Layout.fillWidth: true
+                implicitHeight: 1
+                color: "#504945"
             }
 
-            SettingsSlider {
-                title: "Breathing Intensity"
-                description: "Brightness depth of the breathing glow"
-                from: 0.2
-                to: 1.0
-                stepSize: 0.1
-                value: settings ? settings.pomodoroBreathingIntensity : 0.7
-                valueText: Math.round(value * 100) + "%"
-                enabled: settings ? settings.pomodoroBreathingEnabled : true
-                onMoved: function(v) {
-                    if (settings) settings.pomodoroBreathingIntensity = Math.round(v * 100) / 100;
+            SettingsToggle {
+                title: "Auto-Start Next Focus"
+                description: "Immediately start next focus interval when a break countdown finishes"
+                checked: settings ? settings.pomodoroAutoStartFocus : false
+                onToggled: function(c) {
+                    if (settings) settings.pomodoroAutoStartFocus = c;
                 }
             }
         }
 
-        // =====================================================================
-        // 3. COMPLETION SOUND ALERTS
-        // =====================================================================
+        // 3. Completion Sounds & Notifications
         SettingsCard {
-            title: "Completion Sound"
-            description: "Configurable non-intrusive sound played once when a session completes"
+            title: "Completion Sound Alerts"
+            description: "Audible notification played upon completing an interval"
             iconSource: "qrc:/icons/lucide/volume-2.svg"
 
             SettingsToggle {
                 title: "Enable Completion Sound"
-                description: "Play an audible notification when focus or break countdown reaches zero"
+                description: "Play an audible notification when countdown reaches zero"
                 checked: settings ? settings.pomodoroSoundEnabled : true
                 onToggled: function(c) {
                     if (settings) settings.pomodoroSoundEnabled = c;
                 }
             }
 
-            // Sound Style Selector
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 12
                 enabled: settings ? settings.pomodoroSoundEnabled : true
-                opacity: (settings && settings.pomodoroSoundEnabled) ? 1.0 : 0.45
 
-                ColumnLayout {
-                    spacing: 2
-                    Text {
-                        text: "Sound Style"
-                        font.pixelSize: 12
-                        font.weight: Font.DemiBold
-                        color: "#ffffff"
-                    }
-                    Text {
-                        text: "Default: sequence of three short separated beeps"
-                        font.pixelSize: 11
-                        color: "#9399b2"
-                    }
+                Text {
+                    text: "Sound Style:"
+                    font.pixelSize: 12
+                    font.weight: Font.Medium
+                    color: "#ebdbb2"
+                    Layout.preferredWidth: 90
                 }
-
-                Item { Layout.fillWidth: true }
 
                 ComboBox {
                     id: soundStyleCombo
+                    Layout.fillWidth: true
                     model: ["Three Beeps (Default)", "Gentle Chime", "Digital Pulse", "Soft Bell"]
                     currentIndex: settings ? settings.pomodoroSoundStyle : 0
-                    implicitWidth: 200
-                    Layout.alignment: Qt.AlignVCenter
+                    focusPolicy: Qt.TabFocus
                     onActivated: function(index) {
                         if (settings) settings.pomodoroSoundStyle = index;
                     }
@@ -526,7 +300,6 @@ ScrollView {
                 SettingsButton {
                     text: "Preview"
                     iconSource: "qrc:/icons/lucide/volume-2.svg"
-                    Layout.alignment: Qt.AlignVCenter
                     onClicked: {
                         if (pomodoroManager) {
                             pomodoroManager.previewSound(
@@ -540,11 +313,11 @@ ScrollView {
 
             SettingsSlider {
                 title: "Alert Volume"
-                description: "Volume level of the completion sound without affecting music playback"
-                from: 0.0
-                to: 1.0
+                description: "Loudness level of timer notification chimes"
+                from: 0.00
+                to: 1.00
                 stepSize: 0.05
-                value: settings ? settings.pomodoroSoundVolume : 0.8
+                value: settings ? settings.pomodoroSoundVolume : 0.80
                 valueText: Math.round(value * 100) + "%"
                 enabled: settings ? settings.pomodoroSoundEnabled : true
                 onMoved: function(v) {
@@ -553,34 +326,37 @@ ScrollView {
             }
         }
 
-        // =====================================================================
-        // 4. TIMER BEHAVIOR & AUTOMATION
-        // =====================================================================
+        // 4. Desktop Widget Inspector Callout
         SettingsCard {
-            title: "Timer Behavior & Transitions"
-            description: "Automatic phase advancing between focus intervals and breaks"
-            iconSource: "qrc:/icons/lucide/repeat.svg"
+            title: "Live Widget Appearance & Breathing"
+            description: "Widget appearance is configured directly on the desktop canvas"
+            iconSource: "qrc:/icons/lucide/layout-grid.svg"
 
-            SettingsToggle {
-                title: "Auto-Start Breaks"
-                description: "Immediately start break countdown when a focus session completes"
-                checked: settings ? settings.pomodoroAutoStartBreaks : false
-                onToggled: function(c) {
-                    if (settings) settings.pomodoroAutoStartBreaks = c;
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 12
+
+                Text {
+                    text: "Configure translucent opacity, minimal overlay mode, and breathing glow directly on the canvas in Layout Edit Mode."
+                    font.pixelSize: 12
+                    color: "#a89984"
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
                 }
-            }
 
-            SettingsToggle {
-                title: "Auto-Start Next Focus"
-                description: "Immediately start next focus interval when a break finishes"
-                checked: settings ? settings.pomodoroAutoStartFocus : false
-                onToggled: function(c) {
-                    if (settings) settings.pomodoroAutoStartFocus = c;
+                SettingsButton {
+                    isPrimary: true
+                    text: "Open in Layout Editor (E)"
+                    iconSource: "qrc:/icons/lucide/layout-grid.svg"
+                    onClicked: {
+                        settingsDialog.close();
+                        layoutController.startEditing();
+                        layoutController.selectedWidgetId = "pomodoro";
+                    }
                 }
             }
         }
 
-        // Bottom spacer
-        Item { Layout.preferredHeight: 12 }
+        Item { Layout.preferredHeight: 6 }
     }
 }

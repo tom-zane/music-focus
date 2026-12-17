@@ -48,19 +48,28 @@ ScrollView {
                 Layout.minimumWidth: 100
                 spacing: 2
                 Text {
-                    text: "Focus History & Analytics"
+                    text: "Focus History & Help"
                     font.pixelSize: 14
                     font.weight: Font.Bold
-                    color: "#89b4fa"
+                    color: "#d79921"
                     Layout.fillWidth: true
                     elide: Text.ElideRight
                 }
                 Text {
-                    text: "Accurate historical records of your completed study intervals"
+                    text: "Historical study records, keyboard shortcuts reference, and system information"
                     font.pixelSize: 11
-                    color: "#9399b2"
+                    color: "#a89984"
                     Layout.fillWidth: true
                     wrapMode: Text.WordWrap
+                }
+            }
+
+            SettingsButton {
+                text: "Clear History"
+                isDestructive: true
+                iconSource: "qrc:/icons/lucide/trash-2.svg"
+                onClicked: {
+                    if (pomodoroManager) pomodoroManager.clearHistory();
                 }
             }
         }
@@ -77,8 +86,8 @@ ScrollView {
                 Layout.fillWidth: true
                 implicitHeight: 90
                 radius: 10
-                color: Qt.rgba(0.65, 0.89, 0.63, 0.12)
-                border.color: contrastManager.isDark ? "#a6e3a1" : "#16a34a"
+                color: "#3c3836"
+                border.color: contrastManager.isDark ? "#b8bb26" : "#b8bb26"
                 border.width: 1.5
 
                 RowLayout {
@@ -94,7 +103,7 @@ ScrollView {
                             text: "TODAY"
                             font.pixelSize: 10
                             font.weight: Font.Bold
-                            color: contrastManager.isDark ? "#a6e3a1" : "#16a34a"
+                            color: contrastManager.isDark ? "#b8bb26" : "#b8bb26"
                         }
 
                         Text {
@@ -109,7 +118,7 @@ ScrollView {
                             text: (pomodoroManager ? pomodoroManager.todaySessionCount : 0) + " completed sessions"
                             font.pixelSize: 12
                             font.weight: Font.Medium
-                            color: "#cdd6f4"
+                            color: "#ebdbb2"
                         }
                     }
 
@@ -128,7 +137,7 @@ ScrollView {
                             isMask: true
                             implicitWidth: 24
                             implicitHeight: 24
-                            color: (pomodoroManager && pomodoroManager.todaySessionCount > 0) ? "#a6e3a1" : "#6c7086"
+                            color: (pomodoroManager && pomodoroManager.todaySessionCount > 0) ? "#b8bb26" : "#7c6f64"
                         }
                     }
                 }
@@ -183,7 +192,7 @@ ScrollView {
                                         : "No focus sessions"
                                     font.pixelSize: 11
                                     font.weight: modelData.sessionCount > 0 ? Font.Medium : Font.Normal
-                                    color: modelData.sessionCount > 0 ? "#a6e3a1" : "#6c7086"
+                                    color: modelData.sessionCount > 0 ? "#b8bb26" : "#7c6f64"
                                 }
                             }
 
@@ -200,8 +209,8 @@ ScrollView {
                                         implicitWidth: sessionChipRow.implicitWidth + 12
                                         implicitHeight: 22
                                         radius: 4
-                                        color: Qt.rgba(0.65, 0.89, 0.63, 0.15)
-                                        border.color: Qt.rgba(0.65, 0.89, 0.63, 0.35)
+                                        color: "#504945"
+                                        border.color: "#665c54"
                                         border.width: 1
 
                                         RowLayout {
@@ -213,7 +222,7 @@ ScrollView {
                                                 text: modelData.timeRange
                                                 font.pixelSize: 10
                                                 font.family: "monospace"
-                                                color: "#cdd6f4"
+                                                color: "#ebdbb2"
                                             }
                                         }
                                     }
@@ -267,7 +276,7 @@ ScrollView {
                     implicitHeight: 32
                     radius: 6
                     color: monthPickerHover.hovered ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(1, 1, 1, 0.05)
-                    border.color: monthPickerHover.hovered ? "#89b4fa" : Qt.rgba(1, 1, 1, 0.12)
+                    border.color: monthPickerHover.hovered ? "#d79921" : Qt.rgba(1, 1, 1, 0.12)
                     border.width: 1
 
                     HoverHandler { id: monthPickerHover }
@@ -295,7 +304,7 @@ ScrollView {
                             isMask: true
                             implicitWidth: 12
                             implicitHeight: 12
-                            color: "#89b4fa"
+                            color: "#d79921"
                         }
                     }
                 }
@@ -404,7 +413,7 @@ ScrollView {
                             text: modelData
                             font.pixelSize: 10
                             font.weight: Font.DemiBold
-                            color: "#9399b2"
+                            color: "#a89984"
                         }
                     }
                 }
@@ -482,8 +491,8 @@ ScrollView {
                         }
 
                         border.color: isSelected
-                            ? "#89b4fa"
-                            : (modelData.isToday ? "#a6e3a1" : (cellHover.hovered ? Qt.rgba(1, 1, 1, 0.25) : Qt.rgba(1, 1, 1, 0.08)))
+                            ? "#d79921"
+                            : (modelData.isToday ? "#b8bb26" : (cellHover.hovered ? Qt.rgba(1, 1, 1, 0.25) : Qt.rgba(1, 1, 1, 0.08)))
                         border.width: isSelected ? 2 : (modelData.isToday ? 1.5 : 1)
 
                         HoverHandler { id: cellHover }
@@ -507,7 +516,7 @@ ScrollView {
                                     text: modelData.day.toString()
                                     font.pixelSize: 10
                                     font.weight: modelData.isToday ? Font.Bold : Font.Normal
-                                    color: (modelData.heatmapIntensity >= 4) ? "#11111b" : "#ffffff"
+                                    color: (modelData.heatmapIntensity >= 4) ? "#282828" : "#ffffff"
                                 }
                                 Item { Layout.fillWidth: true }
                                 Rectangle {
@@ -515,7 +524,7 @@ ScrollView {
                                     implicitWidth: 4
                                     implicitHeight: 4
                                     radius: 2
-                                    color: (modelData.heatmapIntensity >= 4) ? "#11111b" : "#a6e3a1"
+                                    color: (modelData.heatmapIntensity >= 4) ? "#282828" : "#b8bb26"
                                 }
                             }
 
@@ -525,7 +534,7 @@ ScrollView {
                                 text: modelData.formattedFocusTime ? modelData.formattedFocusTime : ""
                                 font.pixelSize: 9
                                 font.weight: Font.DemiBold
-                                color: (modelData.heatmapIntensity >= 4) ? "#11111b" : "#cdd6f4"
+                                color: (modelData.heatmapIntensity >= 4) ? "#282828" : "#ebdbb2"
                                 elide: Text.ElideRight
                                 Layout.alignment: Qt.AlignHCenter
                             }
@@ -583,7 +592,7 @@ ScrollView {
                 Text {
                     text: "Intensity:"
                     font.pixelSize: 10
-                    color: "#9399b2"
+                    color: "#a89984"
                 }
 
                 Repeater {
@@ -609,7 +618,7 @@ ScrollView {
                         Text {
                             text: modelData.label
                             font.pixelSize: 9
-                            color: "#9399b2"
+                            color: "#a89984"
                         }
                     }
                 }
@@ -636,13 +645,13 @@ ScrollView {
                             text: "Sessions on " + root.selectedDateString
                             font.pixelSize: 12
                             font.weight: Font.Bold
-                            color: "#89b4fa"
+                            color: "#d79921"
                         }
                         Item { Layout.fillWidth: true }
                         Text {
                             text: root.selectedDaySessions.length + " completed session" + (root.selectedDaySessions.length === 1 ? "" : "s")
                             font.pixelSize: 11
-                            color: "#cdd6f4"
+                            color: "#ebdbb2"
                         }
                     }
 
@@ -651,7 +660,7 @@ ScrollView {
                         visible: root.selectedDaySessions.length === 0
                         text: "No completed focus sessions recorded on this date."
                         font.pixelSize: 11
-                        color: "#9399b2"
+                        color: "#a89984"
                         Layout.topMargin: 4
                     }
 
@@ -678,7 +687,7 @@ ScrollView {
                                     isMask: true
                                     implicitWidth: 14
                                     implicitHeight: 14
-                                    color: "#a6e3a1"
+                                    color: "#b8bb26"
                                 }
 
                                 Text {
@@ -694,7 +703,7 @@ ScrollView {
                                     text: modelData.timeRange
                                     font.pixelSize: 11
                                     font.family: "monospace"
-                                    color: "#89b4fa"
+                                    color: "#d79921"
                                 }
 
                                 Rectangle {
@@ -707,10 +716,142 @@ ScrollView {
                                     text: modelData.duration
                                     font.pixelSize: 11
                                     font.weight: Font.Medium
-                                    color: "#a6e3a1"
+                                    color: "#b8bb26"
                                 }
                             }
                         }
+                    }
+                }
+            }
+        }
+
+        // =====================================================================
+        // SECTION D: KEYBOARD SHORTCUTS REFERENCE
+        // =====================================================================
+        SettingsCard {
+            title: "Keyboard Shortcuts"
+            description: "Global shortcuts active whenever the application window has focus"
+            iconSource: "qrc:/icons/lucide/help-circle.svg"
+
+            GridLayout {
+                Layout.fillWidth: true
+                columns: 2
+                rowSpacing: 8
+                columnSpacing: 14
+
+                Repeater {
+                    model: [
+                        { key: "Space", action: "Toggle Play / Pause" },
+                        { key: "Left / Right", action: "Previous / Next track" },
+                        { key: "Shift + Left/Right", action: "Seek backward / forward 5s" },
+                        { key: "Up / Down", action: "Adjust volume ±5%" },
+                        { key: "M", action: "Toggle mute audio" },
+                        { key: "R", action: "Cycle repeat (Off / All / One)" },
+                        { key: "T", action: "Toggle Study Tasks visibility" },
+                        { key: "P", action: "Toggle Pomodoro Timer visibility" },
+                        { key: "E", action: "Toggle Layout Grid editing" },
+                        { key: "W / Shift+W", action: "Next / Previous wallpaper" },
+                        { key: "H / Tab", action: "Reveal faded/hidden controls" },
+                        { key: "Ctrl + , / S", action: "Open Settings dialog" },
+                        { key: "F11 / Esc", action: "Toggle Fullscreen / Close modal" }
+                    ]
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        implicitHeight: 34
+                        radius: 6
+                        color: "#282828"
+                        border.color: "#504945"
+                        border.width: 1
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 10
+                            anchors.rightMargin: 10
+                            spacing: 10
+
+                            Rectangle {
+                                implicitWidth: Math.max(52, keyText.implicitWidth + 12)
+                                implicitHeight: 20
+                                radius: 4
+                                color: "#3c3836"
+                                border.color: "#665c54"
+                                border.width: 1
+
+                                Text {
+                                    id: keyText
+                                    anchors.centerIn: parent
+                                    text: modelData.key
+                                    font.pixelSize: 10
+                                    font.weight: Font.Bold
+                                    font.family: "monospace"
+                                    color: "#d79921"
+                                }
+                            }
+
+                            Text {
+                                Layout.fillWidth: true
+                                text: modelData.action
+                                font.pixelSize: 11
+                                color: "#ebdbb2"
+                                elide: Text.ElideRight
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // =====================================================================
+        // SECTION E: APPLICATION INFORMATION
+        // =====================================================================
+        SettingsCard {
+            title: "About Music Focus"
+            description: "System details and application information"
+            iconSource: "qrc:/icons/lucide/info.svg"
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 14
+
+                Rectangle {
+                    implicitWidth: 44
+                    implicitHeight: 44
+                    radius: 8
+                    color: "#504945"
+                    border.color: "#665c54"
+                    border.width: 1
+
+                    Kirigami.Icon {
+                        anchors.centerIn: parent
+                        source: "qrc:/icons/music-focus.svg"
+                        implicitWidth: 26
+                        implicitHeight: 26
+                    }
+                }
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 2
+
+                    Text {
+                        text: "Music Focus 1.0.0"
+                        font.pixelSize: 13
+                        font.weight: Font.Bold
+                        color: "#ebdbb2"
+                    }
+
+                    Text {
+                        text: "Distraction-free ambient music player & native Linux study workspace."
+                        font.pixelSize: 11
+                        color: "#a89984"
+                    }
+
+                    Text {
+                        text: "Built with C++20, Qt 6, KDE Frameworks 6, and QML • Gruvbox Edition"
+                        font.pixelSize: 10
+                        font.family: "monospace"
+                        color: "#d79921"
                     }
                 }
             }

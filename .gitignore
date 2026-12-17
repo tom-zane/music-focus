@@ -39,11 +39,18 @@ a.out
 packaging/AppDir/
 packaging/tools/
 *.AppImage
+*.appimage
 *.zsync
 
-# Development & Scratch Files
+# Development, Context & Scratch Files
+PROJECT_CONTEXT.md
+context.py
 scratch/
+__pycache__/
+.cache/
 *.log
+*.tmp
+*.bak
 
 # OS & Editor Files
 .directory

@@ -70,6 +70,8 @@ class SettingsManager : public QObject
     Q_PROPERTY(bool pomodoroAutoStartBreaks READ pomodoroAutoStartBreaks WRITE setPomodoroAutoStartBreaks NOTIFY pomodoroAutoStartBreaksChanged)
     Q_PROPERTY(bool pomodoroAutoStartFocus READ pomodoroAutoStartFocus WRITE setPomodoroAutoStartFocus NOTIFY pomodoroAutoStartFocusChanged)
     Q_PROPERTY(qreal pomodoroScale READ pomodoroScale WRITE setPomodoroScale NOTIFY pomodoroScaleChanged)
+    Q_PROPERTY(qreal pomodoroOpacity READ pomodoroOpacity WRITE setPomodoroOpacity NOTIFY pomodoroOpacityChanged)
+    Q_PROPERTY(bool pomodoroMinimalOverlay READ pomodoroMinimalOverlay WRITE setPomodoroMinimalOverlay NOTIFY pomodoroMinimalOverlayChanged)
     Q_PROPERTY(qreal playlistScale READ playlistScale WRITE setPlaylistScale NOTIFY playlistScaleChanged)
     Q_PROPERTY(qreal playbackScale READ playbackScale WRITE setPlaybackScale NOTIFY playbackScaleChanged)
     Q_PROPERTY(qreal playbackStripScale READ playbackStripScale WRITE setPlaybackStripScale NOTIFY playbackStripScaleChanged)
@@ -314,6 +316,12 @@ public:
     qreal pomodoroScale() const;
     void setPomodoroScale(qreal scale);
 
+    qreal pomodoroOpacity() const;
+    void setPomodoroOpacity(qreal opacity);
+
+    bool pomodoroMinimalOverlay() const;
+    void setPomodoroMinimalOverlay(bool minimal);
+
     qreal playlistScale() const;
     void setPlaylistScale(qreal scale);
 
@@ -405,6 +413,8 @@ signals:
     void pomodoroAutoStartBreaksChanged();
     void pomodoroAutoStartFocusChanged();
     void pomodoroScaleChanged();
+    void pomodoroOpacityChanged();
+    void pomodoroMinimalOverlayChanged();
     void playlistScaleChanged();
     void playbackScaleChanged();
     void playbackStripScaleChanged();
@@ -475,6 +485,8 @@ private:
     bool m_pomodoroAutoStartBreaks{false};
     bool m_pomodoroAutoStartFocus{false};
     qreal m_pomodoroScale{1.0};
+    qreal m_pomodoroOpacity{1.0};
+    bool m_pomodoroMinimalOverlay{false};
     qreal m_playlistScale{1.0};
     qreal m_playbackScale{1.0};
     qreal m_topControlsScale{1.0};

@@ -12,10 +12,10 @@ Rectangle {
     property var headerAction: null
 
     Layout.fillWidth: true
-    implicitHeight: mainCol.implicitHeight + 28
-    radius: 10
-    color: Qt.rgba(1, 1, 1, 0.035)
-    border.color: Qt.rgba(1, 1, 1, 0.08)
+    implicitHeight: mainCol.implicitHeight + 24
+    radius: 8
+    color: "#3c3836"
+    border.color: "#504945"
     border.width: 1
 
     ColumnLayout {
@@ -23,8 +23,8 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        anchors.margins: 14
-        spacing: 12
+        anchors.margins: 12
+        spacing: 10
 
         // Optional Card Header
         RowLayout {
@@ -37,16 +37,18 @@ Rectangle {
                 implicitWidth: 28
                 implicitHeight: 28
                 radius: 6
-                color: Qt.rgba(0.54, 0.71, 0.98, 0.12)
+                color: "#504945"
+                border.color: "#665c54"
+                border.width: 1
                 Layout.alignment: Qt.AlignVCenter
 
                 Kirigami.Icon {
                     anchors.centerIn: parent
                     source: root.iconSource
                     isMask: true
-                    implicitWidth: 16
-                    implicitHeight: 16
-                    color: "#89b4fa"
+                    implicitWidth: 15
+                    implicitHeight: 15
+                    color: "#d79921"
                 }
             }
 
@@ -59,13 +61,13 @@ Rectangle {
                     text: root.title
                     font.pixelSize: 13
                     font.weight: Font.DemiBold
-                    color: "#cdd6f4"
+                    color: "#ebdbb2"
                 }
 
                 Text {
                     text: root.description
                     font.pixelSize: 11
-                    color: "#9399b2"
+                    color: "#a89984"
                     visible: root.description.length > 0
                     wrapMode: Text.WordWrap
                     Layout.fillWidth: true
@@ -81,8 +83,8 @@ Rectangle {
 
         Rectangle {
             Layout.fillWidth: true
-            height: 1
-            color: Qt.rgba(1, 1, 1, 0.06)
+            implicitHeight: 1
+            color: "#504945"
             visible: root.title.length > 0 && contentLayout.children.length > 0
         }
 

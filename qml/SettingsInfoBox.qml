@@ -13,16 +13,11 @@ Rectangle {
     Layout.fillWidth: true
     implicitHeight: Math.max(38, rowLayout.implicitHeight + 20)
     radius: 8
-
-    color: {
-        if (isWarning) return Qt.rgba(0.98, 0.89, 0.69, 0.08);
-        if (isSuccess) return Qt.rgba(0.65, 0.89, 0.63, 0.08);
-        return Qt.rgba(0.54, 0.71, 0.98, 0.08);
-    }
+    color: "#3c3836"
     border.color: {
-        if (isWarning) return Qt.rgba(0.98, 0.89, 0.69, 0.25);
-        if (isSuccess) return Qt.rgba(0.65, 0.89, 0.63, 0.25);
-        return Qt.rgba(0.54, 0.71, 0.98, 0.20);
+        if (isWarning) return "#d79921";
+        if (isSuccess) return "#b8bb26";
+        return "#504945";
     }
     border.width: 1
 
@@ -41,9 +36,9 @@ Rectangle {
             implicitHeight: 16
             Layout.alignment: Qt.AlignTop
             color: {
-                if (root.isWarning) return "#f9e2af";
-                if (root.isSuccess) return "#a6e3a1";
-                return "#89b4fa";
+                if (root.isWarning) return "#fabd2f";
+                if (root.isSuccess) return "#b8bb26";
+                return "#83a598";
             }
         }
 
@@ -51,9 +46,9 @@ Rectangle {
             text: root.text
             font.pixelSize: 11
             color: {
-                if (root.isWarning) return "#f9e2af";
-                if (root.isSuccess) return "#a6e3a1";
-                return "#cdd6f4";
+                if (root.isWarning) return "#fabd2f";
+                if (root.isSuccess) return "#b8bb26";
+                return "#ebdbb2";
             }
             lineHeight: 1.3
             wrapMode: Text.WordWrap

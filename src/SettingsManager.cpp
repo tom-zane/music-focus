@@ -119,6 +119,8 @@ void SettingsManager::loadSettings()
     m_pomodoroAutoStartBreaks = m_settings.value("pomodoro/autoStartBreaks", false).toBool();
     m_pomodoroAutoStartFocus = m_settings.value("pomodoro/autoStartFocus", false).toBool();
     m_pomodoroScale = qBound(0.70, m_settings.value("pomodoro/scale", 1.0).toReal(), 1.50);
+    m_pomodoroOpacity = qBound(0.1, m_settings.value("pomodoro/opacity", 1.0).toReal(), 1.0);
+    m_pomodoroMinimalOverlay = m_settings.value("pomodoro/minimalOverlay", false).toBool();
 }
 
 void SettingsManager::save()
@@ -192,6 +194,8 @@ void SettingsManager::save()
     m_settings.setValue("pomodoro/autoStartBreaks", m_pomodoroAutoStartBreaks);
     m_settings.setValue("pomodoro/autoStartFocus", m_pomodoroAutoStartFocus);
     m_settings.setValue("pomodoro/scale", m_pomodoroScale);
+    m_settings.setValue("pomodoro/opacity", m_pomodoroOpacity);
+    m_settings.setValue("pomodoro/minimalOverlay", m_pomodoroMinimalOverlay);
 
     m_settings.sync();
 }
@@ -1077,6 +1081,37 @@ void SettingsManager::setPomodoroScale(qreal scale)
         m_settings.setValue("pomodoro/scale", m_pomodoroScale);
         m_settings.sync();
         emit pomodoroScaleChanged();
+    }
+}
+
+qreal SettingsManager::pomodoroOpacity() const
+{
+    return m_pomodoroOpacity;
+}
+
+void SettingsManager::setPomodoroOpacity(qreal opacity)
+{
+    qreal clamped = qBound(0.1, opacity, 1.0);
+    if (!qFuzzyCompare(m_pomodoroOpacity, clamped)) {
+        m_pomodoroOpacity = clamped;
+        m_settings.setValue("pomodoro/opacity", m_pomodoroOpacity);
+        m_settings.sync();
+        emit pomodoroOpacityChanged();
+    }
+}
+
+bool SettingsManager::pomodoroMinimalOverlay() const
+{
+    return m_pomodoroMinimalOverlay;
+}
+
+void SettingsManager::setPomodoroMinimalOverlay(bool minimal)
+{
+    if (m_pomodoroMinimalOverlay != minimal) {
+        m_pomodoroMinimalOverlay = minimal;
+        m_settings.setValue("pomodoro/minimalOverlay", m_pomodoroMinimalOverlay);
+        m_settings.sync();
+        emit pomodoroMinimalOverlayChanged();
     }
 }
 

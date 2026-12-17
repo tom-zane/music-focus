@@ -13,106 +13,127 @@ ScrollView {
     topPadding: 4
     bottomPadding: 16
 
+    readonly property bool todoActive: (layoutController.widgetVisibility && layoutController.widgetVisibility["todo"] === true)
+    readonly property bool clockActive: (layoutController.widgetVisibility && layoutController.widgetVisibility["clock"] === true)
+    readonly property bool pomodoroActive: (layoutController.widgetVisibility && layoutController.widgetVisibility["pomodoro"] === true)
+
     ColumnLayout {
         width: root.availableWidth
-        spacing: 16
+        spacing: 14
 
-        // Top Action Bar
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 12
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.minimumWidth: 100
-                spacing: 2
-                Text {
-                    text: "Desktop Widgets Catalogue"
-                    font.pixelSize: 14
-                    font.weight: Font.Bold
-                    color: "#89b4fa"
-                    Layout.fillWidth: true
-                    elide: Text.ElideRight
-                }
-                Text {
-                    text: "Configure floating overlays on your study workspace. Core widgets remain persistent."
-                    font.pixelSize: 11
-                    color: "#9399b2"
-                    Layout.fillWidth: true
-                    wrapMode: Text.WordWrap
-                }
-            }
-
-            SettingsButton {
-                isPrimary: true
-                text: layoutController.editing ? "Done Editing Layout" : "Edit Layout Grid (E)"
-                iconSource: "qrc:/icons/lucide/layout-grid.svg"
-                Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
-                onClicked: {
-                    settingsDialog.close();
-                    layoutController.startEditing();
-                }
-            }
-        }
-
-        // =====================================================================
-        // 1. STUDY TASKS (TODO WIDGET) — STRUCTURED INTO 3 SPECIFIED SECTIONS
-        // =====================================================================
+        // 1. Prominent Layout Edit Mode Action Card
         SettingsCard {
-            title: "Study Tasks (Todo Widget)"
-            description: "Translucent checklist for study goals, homework, and assignment tracking"
-            iconSource: "qrc:/icons/lucide/list-todo.svg"
+            title: "Layout Grid & Contextual Widget Inspector"
+            description: "Direct on-canvas positioning, resizing, and live properties inspection"
+            iconSource: "qrc:/icons/lucide/layout-grid.svg"
 
-            // 1. Widget Enablement and Visibility
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 12
 
-                Rectangle {
-                    implicitWidth: todoStatusBadge.implicitWidth + 14
-                    implicitHeight: 22
-                    radius: 4
-                    color: layoutController.widgetVisible("todo") ? Qt.rgba(0.65, 0.89, 0.63, 0.18) : Qt.rgba(1, 1, 1, 0.08)
-                    border.color: layoutController.widgetVisible("todo") ? "#a6e3a1" : Qt.rgba(1, 1, 1, 0.12)
-                    border.width: 1
-
-                    Text {
-                        id: todoStatusBadge
-                        anchors.centerIn: parent
-                        text: layoutController.widgetVisible("todo") ? "ACTIVE ON DESKTOP" : "AVAILABLE"
-                        font.pixelSize: 10
-                        font.weight: Font.Bold
-                        color: layoutController.widgetVisible("todo") ? "#a6e3a1" : "#a6adc8"
-                    }
-                }
-
-                // Keyboard Shortcut Badge
-                Rectangle {
-                    implicitWidth: 32
-                    implicitHeight: 22
-                    radius: 4
-                    color: Qt.rgba(0.54, 0.71, 0.98, 0.15)
-                    border.color: Qt.rgba(0.54, 0.71, 0.98, 0.3)
-                    border.width: 1
-                    Text {
-                        anchors.centerIn: parent
-                        text: "T"
-                        font.pixelSize: 10
-                        font.weight: Font.Bold
-                        font.family: "monospace"
-                        color: "#89b4fa"
-                    }
-                }
-
                 Text {
-                    text: "Press 'T' to toggle visibility anytime"
-                    font.pixelSize: 11
-                    color: "#9399b2"
+                    text: "Enter Layout Edit Mode to reposition widgets on the grid, resize boundaries, and inspect live properties without opening settings."
+                    font.pixelSize: 12
+                    color: "#a89984"
                     Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
                 }
 
                 SettingsButton {
-                    visible: layoutController.widgetVisible("todo")
+                    isPrimary: true
+                    text: layoutController.editing ? "Done Editing Layout" : "Edit Layout Grid (E)"
+                    iconSource: "qrc:/icons/lucide/layout-grid.svg"
+                    onClicked: {
+                        settingsDialog.close();
+                        layoutController.startEditing();
+                    }
+                }
+
+                SettingsButton {
+                    text: "Reset All to Defaults"
+                    iconSource: "qrc:/icons/lucide/rotate-ccw.svg"
+                    onClicked: layoutController.resetLayout()
+                }
+            }
+        }
+
+        // 2. Desktop Overlays Catalogue Card
+        SettingsCard {
+            title: "Desktop Widgets Availability"
+            description: "Manage floating study widgets displayed on your workspace canvas"
+            iconSource: "qrc:/icons/lucide/layers.svg"
+
+            // --- Study Tasks (Todo) ---
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 10
+
+                Kirigami.Icon {
+                    source: "qrc:/icons/lucide/list-todo.svg"
+                    isMask: true
+                    implicitWidth: 16
+                    implicitHeight: 16
+                    color: root.todoActive ? "#d79921" : "#a89984"
+                }
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    spacing: 1
+
+                    RowLayout {
+                        spacing: 8
+                        Text {
+                            text: "Study Tasks (Todo)"
+                            font.pixelSize: 13
+                            font.weight: Font.DemiBold
+                            color: "#ebdbb2"
+                        }
+
+                        Rectangle {
+                            implicitWidth: todoBadgeText.implicitWidth + 10
+                            implicitHeight: 18
+                            radius: 3
+                            color: root.todoActive ? "#504945" : "#282828"
+                            border.color: root.todoActive ? "#b8bb26" : "#504945"
+                            border.width: 1
+
+                            Text {
+                                id: todoBadgeText
+                                anchors.centerIn: parent
+                                text: root.todoActive ? "ACTIVE" : "AVAILABLE"
+                                font.pixelSize: 9
+                                font.weight: Font.Bold
+                                color: root.todoActive ? "#b8bb26" : "#a89984"
+                            }
+                        }
+
+                        Rectangle {
+                            implicitWidth: 20
+                            implicitHeight: 18
+                            radius: 3
+                            color: "#282828"
+                            border.color: "#504945"
+                            border.width: 1
+                            Text {
+                                anchors.centerIn: parent
+                                text: "T"
+                                font.pixelSize: 9
+                                font.weight: Font.Bold
+                                font.family: "monospace"
+                                color: "#d79921"
+                            }
+                        }
+                    }
+
+                    Text {
+                        text: "Checklist for study goals and assignment tracking (Hotkey: T)"
+                        font.pixelSize: 11
+                        color: "#a89984"
+                    }
+                }
+
+                SettingsButton {
+                    visible: root.todoActive
                     text: "Position"
                     iconSource: "qrc:/icons/lucide/move.svg"
                     onClicked: {
@@ -123,7 +144,7 @@ ScrollView {
                 }
 
                 SettingsButton {
-                    visible: layoutController.widgetVisible("todo")
+                    visible: root.todoActive
                     isDestructive: true
                     text: "Remove"
                     iconSource: "qrc:/icons/lucide/trash-2.svg"
@@ -131,7 +152,7 @@ ScrollView {
                 }
 
                 SettingsButton {
-                    visible: !layoutController.widgetVisible("todo")
+                    visible: !root.todoActive
                     isPrimary: true
                     text: "Add to Desktop"
                     iconSource: "qrc:/icons/lucide/plus.svg"
@@ -141,96 +162,64 @@ ScrollView {
 
             Rectangle {
                 Layout.fillWidth: true
-                height: 1
-                color: Qt.rgba(1, 1, 1, 0.06)
-                visible: layoutController.widgetVisible("todo")
+                implicitHeight: 1
+                color: "#504945"
             }
 
-            // 2. Widget Size and Appearance
-            SettingsSlider {
-                visible: layoutController.widgetVisible("todo")
-                title: "Widget Scale"
-                description: "Proportional scale of the task list container and text"
-                from: 0.70
-                to: 1.50
-                stepSize: 0.05
-                value: settings.todoScale
-                valueText: Math.round(value * 100) + "%"
-                onMoved: function(v) { settings.todoScale = Math.round(v * 100) / 100; }
-            }
-
-            Rectangle {
-                Layout.fillWidth: true
-                height: 1
-                color: Qt.rgba(1, 1, 1, 0.06)
-                visible: layoutController.widgetVisible("todo")
-            }
-
-            // 3. Task Management and Storage Information
+            // --- Focus Clock ---
             RowLayout {
-                visible: layoutController.widgetVisible("todo")
                 Layout.fillWidth: true
-                spacing: 12
+                spacing: 10
+
+                Kirigami.Icon {
+                    source: "qrc:/icons/lucide/clock.svg"
+                    isMask: true
+                    implicitWidth: 16
+                    implicitHeight: 16
+                    color: root.clockActive ? "#d79921" : "#a89984"
+                }
 
                 ColumnLayout {
                     Layout.fillWidth: true
-                    spacing: 2
-                    Text {
-                        text: "Task Storage: " + todoManager.count + " total items (" + todoManager.activeCount + " active)"
-                        font.pixelSize: 12
-                        font.weight: Font.Medium
-                        color: "#cdd6f4"
+                    spacing: 1
+
+                    RowLayout {
+                        spacing: 8
+                        Text {
+                            text: "Focus Clock"
+                            font.pixelSize: 13
+                            font.weight: Font.DemiBold
+                            color: "#ebdbb2"
+                        }
+
+                        Rectangle {
+                            implicitWidth: clockBadgeText.implicitWidth + 10
+                            implicitHeight: 18
+                            radius: 3
+                            color: root.clockActive ? "#504945" : "#282828"
+                            border.color: root.clockActive ? "#b8bb26" : "#504945"
+                            border.width: 1
+
+                            Text {
+                                id: clockBadgeText
+                                anchors.centerIn: parent
+                                text: root.clockActive ? "ACTIVE" : "AVAILABLE"
+                                font.pixelSize: 9
+                                font.weight: Font.Bold
+                                color: root.clockActive ? "#b8bb26" : "#a89984"
+                            }
+                        }
                     }
+
                     Text {
-                        text: "Tasks are safely preserved in local configuration across app restarts."
-                        font.pixelSize: 10
-                        color: "#9399b2"
+                        text: "Digital clock and date widget with adaptive contrast"
+                        font.pixelSize: 11
+                        color: "#a89984"
                     }
                 }
 
                 SettingsButton {
-                    text: "Clear Completed"
-                    iconSource: "qrc:/icons/lucide/trash-2.svg"
-                    enabled: (todoManager.count - todoManager.activeCount) > 0
-                    onClicked: todoManager.clearCompleted()
-                }
-            }
-        }
-
-        // =====================================================================
-        // 2. FOCUS CLOCK (OPTIONAL DESKTOP WIDGET)
-        // =====================================================================
-        SettingsCard {
-            title: "Focus Clock"
-            description: "Digital clock and date widget with adaptive contrast"
-            iconSource: "qrc:/icons/lucide/clock.svg"
-
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 12
-
-                Rectangle {
-                    implicitWidth: clockStatusBadge.implicitWidth + 14
-                    implicitHeight: 22
-                    radius: 4
-                    color: layoutController.widgetVisible("clock") ? Qt.rgba(0.65, 0.89, 0.63, 0.18) : Qt.rgba(1, 1, 1, 0.08)
-                    border.color: layoutController.widgetVisible("clock") ? "#a6e3a1" : Qt.rgba(1, 1, 1, 0.12)
-                    border.width: 1
-
-                    Text {
-                        id: clockStatusBadge
-                        anchors.centerIn: parent
-                        text: layoutController.widgetVisible("clock") ? "ACTIVE ON DESKTOP" : "AVAILABLE"
-                        font.pixelSize: 10
-                        font.weight: Font.Bold
-                        color: layoutController.widgetVisible("clock") ? "#a6e3a1" : "#a6adc8"
-                    }
-                }
-
-                Item { Layout.fillWidth: true }
-
-                SettingsButton {
-                    visible: layoutController.widgetVisible("clock")
+                    visible: root.clockActive
                     text: "Position"
                     iconSource: "qrc:/icons/lucide/move.svg"
                     onClicked: {
@@ -241,7 +230,7 @@ ScrollView {
                 }
 
                 SettingsButton {
-                    visible: layoutController.widgetVisible("clock")
+                    visible: root.clockActive
                     isDestructive: true
                     text: "Remove"
                     iconSource: "qrc:/icons/lucide/trash-2.svg"
@@ -249,7 +238,7 @@ ScrollView {
                 }
 
                 SettingsButton {
-                    visible: !layoutController.widgetVisible("clock")
+                    visible: !root.clockActive
                     isPrimary: true
                     text: "Add to Desktop"
                     iconSource: "qrc:/icons/lucide/plus.svg"
@@ -257,92 +246,111 @@ ScrollView {
                 }
             }
 
-            // Clock Options (when active)
+            // Clock Quick Options (when active)
             RowLayout {
-                visible: layoutController.widgetVisible("clock")
+                visible: root.clockActive
                 Layout.fillWidth: true
                 spacing: 16
 
                 SettingsToggle {
                     Layout.fillWidth: true
                     title: "24-Hour Format"
-                    checked: settings.clock24Hour
-                    onToggled: function(c) { settings.clock24Hour = c; }
+                    checked: settings ? settings.clock24Hour : true
+                    onToggled: function(c) { if (settings) settings.clock24Hour = c; }
                 }
 
                 SettingsToggle {
                     Layout.fillWidth: true
                     title: "Show Date"
-                    checked: settings.clockShowDate
-                    onToggled: function(c) { settings.clockShowDate = c; }
+                    checked: settings ? settings.clockShowDate : true
+                    onToggled: function(c) { if (settings) settings.clockShowDate = c; }
                 }
 
                 SettingsToggle {
                     Layout.fillWidth: true
                     title: "Show Seconds"
-                    checked: settings.clockShowSeconds
-                    onToggled: function(c) { settings.clockShowSeconds = c; }
+                    checked: settings ? settings.clockShowSeconds : false
+                    onToggled: function(c) { if (settings) settings.clockShowSeconds = c; }
                 }
             }
-        }
 
-        // =====================================================================
-        // 3. POMODORO TIMER (FLOATING DESKTOP WIDGET)
-        // =====================================================================
-        SettingsCard {
-            title: "Pomodoro Timer"
-            description: "Floating study timer with focus & break phases and subtle breathing glow"
-            iconSource: "qrc:/icons/lucide/timer.svg"
+            Rectangle {
+                Layout.fillWidth: true
+                implicitHeight: 1
+                color: "#504945"
+            }
 
+            // --- Pomodoro Timer ---
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 12
+                spacing: 10
 
-                Rectangle {
-                    implicitWidth: pomodoroStatusBadge.implicitWidth + 14
-                    implicitHeight: 22
-                    radius: 4
-                    color: layoutController.widgetVisible("pomodoro") ? Qt.rgba(0.65, 0.89, 0.63, 0.18) : Qt.rgba(1, 1, 1, 0.08)
-                    border.color: layoutController.widgetVisible("pomodoro") ? "#a6e3a1" : Qt.rgba(1, 1, 1, 0.12)
-                    border.width: 1
-
-                    Text {
-                        id: pomodoroStatusBadge
-                        anchors.centerIn: parent
-                        text: layoutController.widgetVisible("pomodoro") ? "ACTIVE ON DESKTOP" : "AVAILABLE"
-                        font.pixelSize: 10
-                        font.weight: Font.Bold
-                        color: layoutController.widgetVisible("pomodoro") ? "#a6e3a1" : "#a6adc8"
-                    }
+                Kirigami.Icon {
+                    source: "qrc:/icons/lucide/timer.svg"
+                    isMask: true
+                    implicitWidth: 16
+                    implicitHeight: 16
+                    color: root.pomodoroActive ? "#d79921" : "#a89984"
                 }
 
-                // Keyboard Shortcut Badge
-                Rectangle {
-                    implicitWidth: 32
-                    implicitHeight: 22
-                    radius: 4
-                    color: Qt.rgba(0.54, 0.71, 0.98, 0.15)
-                    border.color: Qt.rgba(0.54, 0.71, 0.98, 0.3)
-                    border.width: 1
-                    Text {
-                        anchors.centerIn: parent
-                        text: "P"
-                        font.pixelSize: 10
-                        font.weight: Font.Bold
-                        font.family: "monospace"
-                        color: "#89b4fa"
-                    }
-                }
-
-                Text {
-                    text: "Press 'P' to toggle visibility anytime"
-                    font.pixelSize: 11
-                    color: "#9399b2"
+                ColumnLayout {
                     Layout.fillWidth: true
+                    spacing: 1
+
+                    RowLayout {
+                        spacing: 8
+                        Text {
+                            text: "Pomodoro Timer"
+                            font.pixelSize: 13
+                            font.weight: Font.DemiBold
+                            color: "#ebdbb2"
+                        }
+
+                        Rectangle {
+                            implicitWidth: pomoBadgeText.implicitWidth + 10
+                            implicitHeight: 18
+                            radius: 3
+                            color: root.pomodoroActive ? "#504945" : "#282828"
+                            border.color: root.pomodoroActive ? "#b8bb26" : "#504945"
+                            border.width: 1
+
+                            Text {
+                                id: pomoBadgeText
+                                anchors.centerIn: parent
+                                text: root.pomodoroActive ? "ACTIVE" : "AVAILABLE"
+                                font.pixelSize: 9
+                                font.weight: Font.Bold
+                                color: root.pomodoroActive ? "#b8bb26" : "#a89984"
+                            }
+                        }
+
+                        Rectangle {
+                            implicitWidth: 20
+                            implicitHeight: 18
+                            radius: 3
+                            color: "#282828"
+                            border.color: "#504945"
+                            border.width: 1
+                            Text {
+                                anchors.centerIn: parent
+                                text: "P"
+                                font.pixelSize: 9
+                                font.weight: Font.Bold
+                                font.family: "monospace"
+                                color: "#d79921"
+                            }
+                        }
+                    }
+
+                    Text {
+                        text: "Floating interval timer with focus and break tracking (Hotkey: P)"
+                        font.pixelSize: 11
+                        color: "#a89984"
+                    }
                 }
 
                 SettingsButton {
-                    visible: layoutController.widgetVisible("pomodoro")
+                    visible: root.pomodoroActive
                     text: "Position"
                     iconSource: "qrc:/icons/lucide/move.svg"
                     onClicked: {
@@ -353,7 +361,7 @@ ScrollView {
                 }
 
                 SettingsButton {
-                    visible: layoutController.widgetVisible("pomodoro")
+                    visible: root.pomodoroActive
                     isDestructive: true
                     text: "Remove"
                     iconSource: "qrc:/icons/lucide/trash-2.svg"
@@ -361,151 +369,107 @@ ScrollView {
                 }
 
                 SettingsButton {
-                    visible: !layoutController.widgetVisible("pomodoro")
+                    visible: !root.pomodoroActive
                     isPrimary: true
                     text: "Add to Desktop"
                     iconSource: "qrc:/icons/lucide/plus.svg"
                     onClicked: layoutController.addWidget("pomodoro")
                 }
             }
-
-            Rectangle {
-                Layout.fillWidth: true
-                height: 1
-                color: Qt.rgba(1, 1, 1, 0.06)
-                visible: layoutController.widgetVisible("pomodoro")
-            }
-
-            // Pomodoro Scale Slider
-            SettingsSlider {
-                visible: layoutController.widgetVisible("pomodoro")
-                title: "Widget Scale"
-                description: "Proportional scale of the floating Pomodoro widget"
-                from: 0.70
-                to: 1.50
-                stepSize: 0.05
-                value: settings.pomodoroScale
-                valueText: Math.round(value * 100) + "%"
-                onMoved: function(v) { settings.pomodoroScale = Math.round(v * 100) / 100; }
-            }
         }
 
-        // =====================================================================
-        // 3. MANDATORY CORE WIDGETS (MUSIC CONTROL & PLAYLIST)
-        // =====================================================================
+        // 3. Mandatory Core Widgets
         SettingsCard {
-            title: "Core Desktop Panels"
-            description: "Essential study music playback and queue panels"
+            title: "Core Music Widgets"
+            description: "Essential player overlays permanently anchored to your workspace"
             iconSource: "qrc:/icons/lucide/disc.svg"
 
-            // Playback Strip Row
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 12
 
-                ColumnLayout {
+                // Playback controls summary
+                Rectangle {
                     Layout.fillWidth: true
-                    spacing: 2
+                    implicitHeight: 52
+                    radius: 6
+                    color: "#282828"
+                    border.color: "#504945"
+                    border.width: 1
+
                     RowLayout {
+                        anchors.fill: parent
+                        anchors.margins: 10
                         spacing: 8
-                        Text {
-                            text: "Music Playback Strip"
-                            font.pixelSize: 13
-                            font.weight: Font.DemiBold
-                            color: "#ffffff"
+
+                        Kirigami.Icon {
+                            source: "qrc:/icons/lucide/music.svg"
+                            isMask: true
+                            implicitWidth: 16
+                            implicitHeight: 16
+                            color: "#d79921"
                         }
-                        Rectangle {
-                            implicitWidth: 70
-                            implicitHeight: 18
-                            radius: 3
-                            color: Qt.rgba(0.54, 0.71, 0.98, 0.15)
-                            border.color: "#89b4fa"
-                            border.width: 1
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 1
                             Text {
-                                anchors.centerIn: parent
-                                text: "CORE PANEL"
-                                font.pixelSize: 9
-                                font.weight: Font.Bold
-                                color: "#89b4fa"
+                                text: "Playback Strip"
+                                font.pixelSize: 12
+                                font.weight: Font.DemiBold
+                                color: "#ebdbb2"
+                            }
+                            Text {
+                                text: "Controls timeline, volume, play/pause (Mandatory)"
+                                font.pixelSize: 10
+                                color: "#a89984"
                             }
                         }
                     }
-                    Text {
-                        text: "Floating scrub bar with track position, volume, shuffle, and repeat."
-                        font.pixelSize: 10
-                        color: "#9399b2"
-                    }
                 }
 
-                SettingsButton {
-                    text: "Position in Grid"
-                    iconSource: "qrc:/icons/lucide/move.svg"
-                    onClicked: {
-                        settingsDialog.close();
-                        layoutController.startEditing();
-                        layoutController.selectedWidgetId = "playback";
-                    }
-                }
-            }
-
-            Rectangle {
-                Layout.fillWidth: true
-                height: 1
-                color: Qt.rgba(1, 1, 1, 0.06)
-            }
-
-            // Playlist Row
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 12
-
-                ColumnLayout {
+                // Tracks list summary
+                Rectangle {
                     Layout.fillWidth: true
-                    spacing: 2
+                    implicitHeight: 52
+                    radius: 6
+                    color: "#282828"
+                    border.color: "#504945"
+                    border.width: 1
+
                     RowLayout {
+                        anchors.fill: parent
+                        anchors.margins: 10
                         spacing: 8
-                        Text {
-                            text: "Tracks Playlist"
-                            font.pixelSize: 13
-                            font.weight: Font.DemiBold
-                            color: "#ffffff"
+
+                        Kirigami.Icon {
+                            source: "qrc:/icons/lucide/list-music.svg"
+                            isMask: true
+                            implicitWidth: 16
+                            implicitHeight: 16
+                            color: "#d79921"
                         }
-                        Rectangle {
-                            implicitWidth: 70
-                            implicitHeight: 18
-                            radius: 3
-                            color: Qt.rgba(0.54, 0.71, 0.98, 0.15)
-                            border.color: "#89b4fa"
-                            border.width: 1
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: 1
                             Text {
-                                anchors.centerIn: parent
-                                text: "CORE PANEL"
-                                font.pixelSize: 9
-                                font.weight: Font.Bold
-                                color: "#89b4fa"
+                                text: "Tracks Playlist"
+                                font.pixelSize: 12
+                                font.weight: Font.DemiBold
+                                color: "#ebdbb2"
+                            }
+                            Text {
+                                text: "Collapsible library track browser (Mandatory)"
+                                font.pixelSize: 10
+                                color: "#a89984"
                             }
                         }
-                    }
-                    Text {
-                        text: "Interactive track list with search, smooth scrolling, and instant switching."
-                        font.pixelSize: 10
-                        color: "#9399b2"
-                    }
-                }
-
-                SettingsButton {
-                    text: "Position in Grid"
-                    iconSource: "qrc:/icons/lucide/move.svg"
-                    onClicked: {
-                        settingsDialog.close();
-                        layoutController.startEditing();
-                        layoutController.selectedWidgetId = "playlist";
                     }
                 }
             }
         }
 
-        // Bottom spacer
-        Item { Layout.preferredHeight: 8 }
+        Item { Layout.preferredHeight: 6 }
     }
 }

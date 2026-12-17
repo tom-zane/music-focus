@@ -127,6 +127,11 @@ void PomodoroManager::setActivePresetIndex(int index)
     if (m_timerState == Running || m_timerState == Paused) {
         // Queue pending preset for next phase to avoid corrupting active session
         m_pendingPresetIndex = index;
+        // Remember the user's choice even if the current session is still running.
+        // On restart, the selected preset should take effect immediately.
+        QSettings rawSettings(QStringLiteral("KDE"), QStringLiteral("MusicFocus"));
+        rawSettings.setValue(QStringLiteral("pomodoro/activePresetIndex"), index);
+        rawSettings.sync();
         return;
     }
 
@@ -140,6 +145,8 @@ void PomodoroManager::setActivePresetIndex(int index)
         m_settings->setPomodoroFocusDuration(m_focusDurationMinutes);
         m_settings->setPomodoroBreakDuration(m_breakDurationMinutes);
     }
+
+    savePresets();
 
     prepareCurrentPhase();
 
@@ -342,6 +349,7 @@ void PomodoroManager::applyPendingPresetIfNeeded()
             m_settings->setPomodoroFocusDuration(m_focusDurationMinutes);
             m_settings->setPomodoroBreakDuration(m_breakDurationMinutes);
         }
+        savePresets();
         emit activePresetIndexChanged();
         emit durationChanged();
     }

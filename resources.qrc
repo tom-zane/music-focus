@@ -30,6 +30,7 @@
         <file>qml/PomodoroOverlay.qml</file>
         <file>qml/SettingsPomodoroTab.qml</file>
         <file>qml/SettingsHistoryTab.qml</file>
+        <file>qml/ContextualWidgetEditor.qml</file>
         <file alias="icons/music-focus.svg">resources/icons/music-focus.svg</file>
         <file alias="icons/music-focus.png">resources/icons/music-focus.png</file>
         <file alias="icons/org.kde.musicfocus.svg">resources/icons/music-focus.svg</file>

@@ -2,10 +2,11 @@
 set -e
 
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-BUILD_DIR="${PROJECT_DIR}/build-release"
-APPDIR="${PROJECT_DIR}/packaging/AppDir"
-TOOLS_DIR="${PROJECT_DIR}/packaging/tools"
-OUTPUT_APPIMAGE="${PROJECT_DIR}/MusicFocus-x86_64.AppImage"
+BUILD_DIR="${BUILD_DIR:-${PROJECT_DIR}/build-release}"
+APPDIR="${APPDIR:-${PROJECT_DIR}/packaging/AppDir}"
+TOOLS_DIR="${TOOLS_DIR:-${PROJECT_DIR}/packaging/tools}"
+OUTPUT_APPIMAGE="${OUTPUT_APPIMAGE:-${PROJECT_DIR}/MusicFocus-x86_64.AppImage}"
+INSTALL_USER_INTEGRATION="${INSTALL_USER_INTEGRATION:-1}"
 
 echo "=== 1. Cleaning All Old Build Code, Cache & Artifacts ==="
 rm -rf "${BUILD_DIR}" "${APPDIR}" "${OUTPUT_APPIMAGE}"
@@ -178,24 +179,26 @@ exec "${HERE}/usr/bin/music-focus" "$@"
 EOF
 chmod +x "${APPDIR}/AppRun"
 
-# Update user local icons cache so desktop compositor finds the new icon
-for size in 16 24 32 48 64 128 256 512; do
-    mkdir -p "${HOME}/.local/share/icons/hicolor/${size}x${size}/apps"
-    cp -a "${PROJECT_DIR}/resources/icons/hicolor/${size}x${size}/apps/music-focus.png" "${HOME}/.local/share/icons/hicolor/${size}x${size}/apps/org.kde.musicfocus.png"
-    cp -a "${PROJECT_DIR}/resources/icons/hicolor/${size}x${size}/apps/music-focus.png" "${HOME}/.local/share/icons/hicolor/${size}x${size}/apps/music-focus.png"
-done
-mkdir -p "${HOME}/.local/share/icons/hicolor/scalable/apps"
-cp -a "${PROJECT_DIR}/resources/icons/music-focus.svg" "${HOME}/.local/share/icons/hicolor/scalable/apps/org.kde.musicfocus.svg"
-cp -a "${PROJECT_DIR}/resources/icons/music-focus.svg" "${HOME}/.local/share/icons/hicolor/scalable/apps/music-focus.svg"
-gtk-update-icon-cache "${HOME}/.local/share/icons/hicolor" 2>/dev/null || true
+if [ "${INSTALL_USER_INTEGRATION}" = "1" ]; then
+    # Update user local icons cache so desktop compositor finds the new icon
+    for size in 16 24 32 48 64 128 256 512; do
+        mkdir -p "${HOME}/.local/share/icons/hicolor/${size}x${size}/apps"
+        cp -a "${PROJECT_DIR}/resources/icons/hicolor/${size}x${size}/apps/music-focus.png" "${HOME}/.local/share/icons/hicolor/${size}x${size}/apps/org.kde.musicfocus.png"
+        cp -a "${PROJECT_DIR}/resources/icons/hicolor/${size}x${size}/apps/music-focus.png" "${HOME}/.local/share/icons/hicolor/${size}x${size}/apps/music-focus.png"
+    done
+    mkdir -p "${HOME}/.local/share/icons/hicolor/scalable/apps"
+    cp -a "${PROJECT_DIR}/resources/icons/music-focus.svg" "${HOME}/.local/share/icons/hicolor/scalable/apps/org.kde.musicfocus.svg"
+    cp -a "${PROJECT_DIR}/resources/icons/music-focus.svg" "${HOME}/.local/share/icons/hicolor/scalable/apps/music-focus.svg"
+    gtk-update-icon-cache "${HOME}/.local/share/icons/hicolor" 2>/dev/null || true
 
-if [ -d "${HOME}/.local/share/icons/kora/apps/scalable" ]; then
-    cp -a "${PROJECT_DIR}/resources/icons/music-focus.svg" "${HOME}/.local/share/icons/kora/apps/scalable/org.kde.musicfocus.svg"
-    cp -a "${PROJECT_DIR}/resources/icons/music-focus.svg" "${HOME}/.local/share/icons/kora/apps/scalable/music-focus.svg"
-    cp -a "${PROJECT_DIR}/resources/icons/music-focus.svg" "${HOME}/.local/share/icons/kora/apps/scalable/music_focus.svg"
-    gtk-update-icon-cache "${HOME}/.local/share/icons/kora" 2>/dev/null || true
+    if [ -d "${HOME}/.local/share/icons/kora/apps/scalable" ]; then
+        cp -a "${PROJECT_DIR}/resources/icons/music-focus.svg" "${HOME}/.local/share/icons/kora/apps/scalable/org.kde.musicfocus.svg"
+        cp -a "${PROJECT_DIR}/resources/icons/music-focus.svg" "${HOME}/.local/share/icons/kora/apps/scalable/music-focus.svg"
+        cp -a "${PROJECT_DIR}/resources/icons/music-focus.svg" "${HOME}/.local/share/icons/kora/apps/scalable/music_focus.svg"
+        gtk-update-icon-cache "${HOME}/.local/share/icons/kora" 2>/dev/null || true
+    fi
+    kbuildsycoca6 --noincremental 2>/dev/null || true
 fi
-kbuildsycoca6 --noincremental 2>/dev/null || true
 
 echo "=== 6. Packaging into AppImage ==="
 mkdir -p "${TOOLS_DIR}"
@@ -206,10 +209,14 @@ if [ ! -f "${TOOLS_DIR}/appimagetool" ]; then
 fi
 
 export APPIMAGE_EXTRACT_AND_RUN=1
-ARCH=x86_64 "${TOOLS_DIR}/appimagetool" "${APPDIR}" "${OUTPUT_APPIMAGE}"
+APPIMAGE_ARGS=()
+if [ -n "${APPIMAGE_RUNTIME_FILE:-}" ]; then
+    APPIMAGE_ARGS+=(--runtime-file "${APPIMAGE_RUNTIME_FILE}")
+fi
+ARCH=x86_64 "${TOOLS_DIR}/appimagetool" "${APPIMAGE_ARGS[@]}" "${APPDIR}" "${OUTPUT_APPIMAGE}"
 echo "AppImage created successfully at ${OUTPUT_APPIMAGE}"
 
-if [ -d "${HOME}/AppImages" ]; then
+if [ "${INSTALL_USER_INTEGRATION}" = "1" ] && [ -d "${HOME}/AppImages" ]; then
     cp -f "${OUTPUT_APPIMAGE}" "${HOME}/AppImages/music_focus.appimage"
     chmod +x "${HOME}/AppImages/music_focus.appimage"
     echo "Copied updated AppImage to ${HOME}/AppImages/music_focus.appimage"

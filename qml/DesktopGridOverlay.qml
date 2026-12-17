@@ -20,6 +20,14 @@ Item {
     Rectangle {
         anchors.fill: parent
         color: Qt.rgba(0.05, 0.06, 0.10, 0.45)
+
+        // Clicking empty grid background deselects any active widget selection
+        MouseArea {
+            anchors.fill: parent
+            onClicked: {
+                layoutController.selectedWidgetId = "";
+            }
+        }
     }
 
     // High-performance single Canvas rendering responsive grid lines & dots

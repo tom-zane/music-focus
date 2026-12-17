@@ -7,6 +7,7 @@
 #include <QVariantList>
 #include <QSettings>
 #include <QPoint>
+#include <QTimer>
 
 class SettingsManager;
 
@@ -37,9 +38,12 @@ class LayoutController : public QObject
     Q_PROPERTY(int layoutRevision READ layoutRevision NOTIFY layoutChanged)
     Q_PROPERTY(bool editing READ isEditing WRITE setEditing NOTIFY editingChanged)
     Q_PROPERTY(QString selectedWidgetId READ selectedWidgetId WRITE setSelectedWidgetId NOTIFY selectedWidgetIdChanged)
+    Q_PROPERTY(QVariantMap widgetVisibility READ widgetVisibility NOTIFY layoutChanged)
+    Q_PROPERTY(QStringList activeWidgets READ activeWidgets NOTIFY layoutChanged)
 
 public:
     explicit LayoutController(SettingsManager *settings, QObject *parent = nullptr);
+    ~LayoutController() override;
 
     int gridColumns() const { return 120; }
     int gridRows() const { return 80; }
@@ -63,6 +67,11 @@ public:
     Q_INVOKABLE int pixelToGridHeight(qreal ph, qreal usableHeight) const;
 
     // Widget layout queries
+    QVariantMap widgetVisibility() const;
+    QStringList activeWidgets() const;
+    Q_INVOKABLE QString widgetName(const QString &id) const;
+    Q_INVOKABLE QString widgetIcon(const QString &id) const;
+    Q_INVOKABLE bool resetWidgetDimensions(const QString &id);
     Q_INVOKABLE QVariantMap widgetLayout(const QString &id) const;
     Q_INVOKABLE QVariantList allWidgets() const;
     Q_INVOKABLE bool isWidgetRegistered(const QString &id) const;
@@ -116,6 +125,8 @@ private:
     QString m_selectedWidgetId;
     QMap<QString, WidgetGridItem> m_widgets;
     QMap<QString, WidgetGridItem> m_defaultWidgets;
+    QTimer m_saveDebounceTimer;
 
+    void flushSaveLayout();
     void initializeDefaults();
 };

@@ -45,7 +45,7 @@ ScrollView {
                     text: "Theme Style:"
                     font.pixelSize: 12
                     font.weight: Font.Medium
-                    color: "#cdd6f4"
+                    color: "#ebdbb2"
                     Layout.preferredWidth: 120
                 }
 
@@ -72,7 +72,7 @@ ScrollView {
                     text: "Vertical Position:"
                     font.pixelSize: 12
                     font.weight: Font.Medium
-                    color: "#cdd6f4"
+                    color: "#ebdbb2"
                     Layout.preferredWidth: 120
                 }
 

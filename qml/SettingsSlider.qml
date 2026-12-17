@@ -33,7 +33,7 @@ Item {
                 text: root.title
                 font.pixelSize: 13
                 font.weight: Font.Medium
-                color: "#cdd6f4"
+                color: "#ebdbb2"
             }
 
             Item { Layout.fillWidth: true }
@@ -43,7 +43,7 @@ Item {
                 font.pixelSize: 12
                 font.weight: Font.DemiBold
                 font.family: "monospace"
-                color: "#89b4fa"
+                color: "#d79921"
                 horizontalAlignment: Text.AlignRight
                 Layout.preferredWidth: root.valueWidth
             }
@@ -52,7 +52,7 @@ Item {
         Text {
             text: root.description
             font.pixelSize: 11
-            color: "#9399b2"
+            color: "#a89984"
             visible: root.description.length > 0
             wrapMode: Text.WordWrap
             Layout.fillWidth: true
@@ -62,7 +62,7 @@ Item {
         Slider {
             id: slider
             Layout.fillWidth: true
-            implicitHeight: 22
+            implicitHeight: 20
             from: root.from
             to: root.to
             stepSize: root.stepSize
@@ -84,29 +84,29 @@ Item {
                 x: slider.leftPadding
                 y: slider.topPadding + slider.availableHeight / 2 - height / 2
                 implicitWidth: 200
-                implicitHeight: 5
+                implicitHeight: 4
                 width: slider.availableWidth
                 height: implicitHeight
-                radius: 2.5
-                color: Qt.rgba(1, 1, 1, 0.12)
+                radius: 2
+                color: "#504945"
 
                 // Highlighted Progress Bar
                 Rectangle {
                     width: slider.visualPosition * parent.width
                     height: parent.height
-                    color: root.enabled ? "#89b4fa" : Qt.rgba(1, 1, 1, 0.25)
-                    radius: 2.5
+                    color: root.enabled ? "#d79921" : "#7c6f64"
+                    radius: 2
                 }
             }
 
             handle: Rectangle {
                 x: slider.leftPadding + slider.visualPosition * (slider.availableWidth - width)
                 y: slider.topPadding + slider.availableHeight / 2 - height / 2
-                implicitWidth: 16
-                implicitHeight: 16
-                radius: 8
-                color: slider.pressed ? "#b4befe" : (slider.hovered ? "#ffffff" : "#cdd6f4")
-                border.color: slider.pressed ? "#89b4fa" : Qt.rgba(0, 0, 0, 0.4)
+                implicitWidth: 14
+                implicitHeight: 14
+                radius: 7
+                color: slider.pressed ? "#fabd2f" : (slider.hovered ? "#ebdbb2" : "#d5c4a1")
+                border.color: "#3c3836"
                 border.width: 1
 
                 Behavior on color { ColorAnimation { duration: 100 } }

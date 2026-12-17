@@ -39,65 +39,68 @@ Item {
 
         Rectangle {
             visible: root.iconSource.length > 0
-            implicitWidth: 26
-            implicitHeight: 26
+            implicitWidth: 24
+            implicitHeight: 24
             radius: 5
-            color: root.checked ? Qt.rgba(0.54, 0.71, 0.98, 0.15) : Qt.rgba(1, 1, 1, 0.05)
+            color: root.checked ? "#504945" : "#3c3836"
+            border.color: root.checked ? "#d79921" : "#504945"
+            border.width: 1
 
             Kirigami.Icon {
                 anchors.centerIn: parent
                 source: root.iconSource
                 isMask: true
-                implicitWidth: 14
-                implicitHeight: 14
-                color: root.checked ? "#89b4fa" : "#a6adc8"
+                implicitWidth: 13
+                implicitHeight: 13
+                color: root.checked ? "#d79921" : "#a89984"
             }
         }
 
         ColumnLayout {
             Layout.fillWidth: true
-            spacing: 2
+            spacing: 1
 
             Text {
                 text: root.title
                 font.pixelSize: 13
                 font.weight: Font.Medium
-                color: root.checked ? "#ffffff" : "#cdd6f4"
+                color: root.checked ? "#ebdbb2" : "#d5c4a1"
             }
 
             Text {
                 text: root.description
                 font.pixelSize: 11
-                color: "#9399b2"
+                color: "#a89984"
                 visible: root.description.length > 0
                 wrapMode: Text.WordWrap
                 Layout.fillWidth: true
             }
         }
 
-        // Custom Sleek Switch
+        // Custom Sleek Compact Gruvbox Switch
         Rectangle {
             id: switchTrack
-            implicitWidth: 40
-            implicitHeight: 22
-            radius: 11
-            color: root.checked ? "#89b4fa" : (hoverArea.containsMouse ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.14))
-            border.color: root.checked ? "#89b4fa" : Qt.rgba(1, 1, 1, 0.20)
+            implicitWidth: 34
+            implicitHeight: 18
+            radius: 9
+            color: root.checked ? "#d79921" : (hoverArea.containsMouse ? "#665c54" : "#504945")
+            border.color: root.checked ? "#d79921" : (hoverArea.containsMouse ? "#7c6f64" : "#665c54")
             border.width: 1
 
-            Behavior on color { ColorAnimation { duration: 150 } }
+            Behavior on color { ColorAnimation { duration: 120 } }
+            Behavior on border.color { ColorAnimation { duration: 120 } }
 
             Rectangle {
                 id: switchThumb
-                width: 16
-                height: 16
-                radius: 8
-                y: 3
-                x: root.checked ? switchTrack.width - width - 3 : 3
-                color: root.checked ? "#11111b" : "#cdd6f4"
+                width: 14
+                height: 14
+                radius: 7
+                y: 2
+                x: root.checked ? switchTrack.width - width - 2 : 2
+                color: root.checked ? "#282828" : "#ebdbb2"
 
-                Behavior on x { NumberAnimation { duration: 140; easing.type: Easing.OutQuad } }
-                Behavior on color { ColorAnimation { duration: 140 } }
+                Behavior on x { NumberAnimation { duration: 120; easing.type: Easing.OutQuad } }
+                Behavior on color { ColorAnimation { duration: 120 } }
             }
         }
     }

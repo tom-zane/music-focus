@@ -3,13 +3,12 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
 
-Rectangle {
+Item {
     id: root
 
     readonly property bool isFocus: pomodoroManager ? pomodoroManager.sessionType === 0 : true
     readonly property bool isRunning: pomodoroManager ? pomodoroManager.isRunning : false
     readonly property bool isPaused: pomodoroManager ? pomodoroManager.isPaused : false
-    readonly property real uiScale: (settings && settings.pomodoroScale) ? settings.pomodoroScale : 1.0
 
     readonly property bool breathingEnabled: settings ? settings.pomodoroBreathingEnabled : true
     readonly property real breathingSpeed: settings ? settings.pomodoroBreathingSpeed : 1.0
@@ -17,7 +16,59 @@ Rectangle {
 
     property real breathFactor: 0.0
 
-    // Subtle, gentle breathing animation during running focus phase
+    // Fixed control dimensions - small, compact, consistent, never scales with widget size
+    readonly property real buttonSize: 36
+    readonly property real buttonRadius: 8
+    readonly property real spacing: 8
+    readonly property real padding: 10
+
+    // Aspect-ratio threshold: landscape (width >= height) vs portrait (height > width)
+    readonly property bool isLandscape: width >= height
+
+    // Minimal overlay state: independent transparent background & translucent digits when idle
+    readonly property bool minimalOverlayEnabled: (settings && settings.pomodoroMinimalOverlay) ? true : false
+
+    // Hover & Inactivity countdown management
+    property bool revealActive: false
+
+    readonly property bool pointerInside: rootHoverHandler.hovered || fullPointerArea.containsMouse
+    readonly property bool fullInterfaceVisible: !minimalOverlayEnabled || pointerInside || revealActive || (layoutController && layoutController.editing)
+    readonly property bool isMinimalActive: minimalOverlayEnabled && !fullInterfaceVisible
+
+    readonly property int cooldownMs: (settings && settings.inactivityTimeoutSeconds > 0)
+        ? (settings.inactivityTimeoutSeconds * 1000)
+        : 5000
+
+    function triggerInteraction() {
+        revealActive = true;
+        cooldownTimer.restart();
+        if (appController) {
+            appController.reportActivity();
+        }
+    }
+
+    onPointerInsideChanged: {
+        if (pointerInside) {
+            triggerInteraction();
+        } else {
+            cooldownTimer.restart();
+        }
+    }
+
+    Timer {
+        id: cooldownTimer
+        interval: root.cooldownMs
+        repeat: false
+        onTriggered: {
+            if (!root.pointerInside) {
+                root.revealActive = false;
+            } else {
+                cooldownTimer.restart();
+            }
+        }
+    }
+
+    // Gentle breathing animation during active focus phase
     SequentialAnimation {
         id: breathAnim
         running: root.isFocus && root.isRunning && root.breathingEnabled
@@ -49,346 +100,221 @@ Rectangle {
 
     readonly property real effectiveBreath: breathingEnabled ? (breathFactor * breathingIntensity) : 0.0
 
-    // Subtle green-tinted background for Focus; subtle blue-tinted background for Break
-    color: {
-        var baseOpacity = settings ? settings.overlayOpacity : 0.85;
-        if (contrastManager.isDark) {
-            if (isFocus) {
-                var g = 0.14 + 0.09 * effectiveBreath;
-                var r = 0.07 + 0.03 * effectiveBreath;
-                var b = 0.09 + 0.03 * effectiveBreath;
-                return Qt.rgba(r, g, b, baseOpacity);
+    // --- PARENT-LEVEL HOVER & ACTIVITY TRACKING ---
+    HoverHandler {
+        id: rootHoverHandler
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.Stylus
+        onHoveredChanged: {
+            if (hovered) {
+                root.triggerInteraction();
             } else {
-                return Qt.rgba(0.07, 0.12, 0.22, baseOpacity);
-            }
-        } else {
-            if (isFocus) {
-                return Qt.rgba(0.91, 0.97, 0.93, baseOpacity);
-            } else {
-                return Qt.rgba(0.91, 0.95, 0.99, baseOpacity);
+                cooldownTimer.restart();
             }
         }
     }
 
-    radius: Math.min(14, Math.floor(Math.min(width, height) / 2))
-    border.color: {
-        if (isFocus) {
-            return isRunning
-                ? (contrastManager.isDark ? Qt.rgba(0.55, 0.88, 0.65, 0.45 + 0.30 * effectiveBreath) : "#16a34a")
-                : (contrastManager.isDark ? Qt.rgba(0.45, 0.75, 0.55, 0.25) : Qt.rgba(0, 0, 0, 0.12));
-        } else {
-            return isRunning
-                ? (contrastManager.isDark ? Qt.rgba(0.50, 0.75, 0.98, 0.50) : "#2563eb")
-                : (contrastManager.isDark ? Qt.rgba(0.40, 0.65, 0.90, 0.25) : Qt.rgba(0, 0, 0, 0.12));
-        }
-    }
-    border.width: isRunning ? 1.5 : 1
-    clip: true
-
-    FrostedBackground {
-        targetItem: root
-        radius: root.radius
-    }
-
-    readonly property bool isSmall: width < 185 || height < 92
-    readonly property bool isExtraSmall: width < 140 || height < 70
-
-    // Dynamic padding scales smoothly with widget size (minimal at small sizes to reclaim space)
-    readonly property real padding: isExtraSmall ? 3 : (isSmall ? 5 : Math.max(6, Math.min(width * 0.04, height * 0.06, 12)))
-    readonly property real availWidth: Math.max(1, width - padding * 2)
-    readonly property real availHeight: Math.max(1, height - padding * 2)
-
-    // Sizing tokens dynamically tailored to availHeight and size variants
-    readonly property real headerHeight: isExtraSmall ? 13 : (isSmall ? 16 : Math.max(18, Math.min(24, availHeight * 0.16)))
-    readonly property real playButtonSize: isExtraSmall ? 18 : (isSmall ? 22 : Math.max(26, Math.min(40, availHeight * 0.23)))
-    readonly property real sideButtonSize: isExtraSmall ? 14 : (isSmall ? 18 : Math.max(20, Math.min(32, availHeight * 0.19)))
-    readonly property real layoutSpacing: isSmall ? Math.max(1, Math.min(3, availHeight * 0.03)) : Math.max(2, Math.min(6, availHeight * 0.04))
-
-    ColumnLayout {
+    MouseArea {
+        id: fullPointerArea
         anchors.fill: parent
-        anchors.margins: root.padding
-        spacing: root.layoutSpacing
+        hoverEnabled: true
+        acceptedButtons: Qt.NoButton
+        z: -1
+        onPositionChanged: root.triggerInteraction()
+        onEntered: root.triggerInteraction()
+        onExited: cooldownTimer.restart()
+    }
 
-        // --- TOP HEADER: PHASE BADGE & PRESET SELECTOR ---
-        RowLayout {
-            Layout.fillWidth: true
-            Layout.preferredHeight: root.headerHeight
-            spacing: 4
+    // Right-click context handler for presets
+    TapHandler {
+        acceptedButtons: Qt.RightButton
+        onTapped: {
+            root.triggerInteraction();
+            presetMenu.open();
+        }
+    }
 
-            // NORMAL VARIANT: FOCUS / BREAK Pill Badge with generous breathing room
-            Rectangle {
-                id: normalPhasePill
-                visible: !root.isSmall
-                implicitWidth: normalPhaseRow.implicitWidth + 24
-                implicitHeight: root.headerHeight
-                radius: height / 2
-                color: root.isFocus
-                    ? (contrastManager.isDark ? Qt.rgba(0.65, 0.89, 0.63, 0.22) : Qt.rgba(0.09, 0.64, 0.29, 0.15))
-                    : (contrastManager.isDark ? Qt.rgba(0.54, 0.71, 0.98, 0.22) : Qt.rgba(0.15, 0.39, 0.92, 0.15))
-                border.color: root.isFocus
-                    ? (contrastManager.isDark ? "#a6e3a1" : "#16a34a")
-                    : (contrastManager.isDark ? "#89b4fa" : "#2563eb")
-                border.width: 1
-
-                RowLayout {
-                    id: normalPhaseRow
-                    anchors.centerIn: parent
-                    spacing: 6
-
-                    Rectangle {
-                        implicitWidth: Math.max(5, Math.min(7, root.headerHeight * 0.30))
-                        implicitHeight: implicitWidth
-                        radius: implicitWidth / 2
-                        color: root.isFocus
-                            ? (contrastManager.isDark ? "#a6e3a1" : "#16a34a")
-                            : (contrastManager.isDark ? "#89b4fa" : "#2563eb")
-                    }
-
-                    Text {
-                        id: phaseLabel
-                        text: (pomodoroManager ? pomodoroManager.sessionTypeName.toUpperCase() : "FOCUS")
-                        font.pixelSize: Math.max(9, Math.min(11, root.headerHeight * 0.48))
-                        font.weight: Font.Bold
-                        color: root.isFocus
-                            ? (contrastManager.isDark ? "#a6e3a1" : "#15803d")
-                            : (contrastManager.isDark ? "#89b4fa" : "#1d4ed8")
-                    }
+    // --- LAYER 1: FROSTED BACKGROUND & BORDER CONTAINER ---
+    Rectangle {
+        id: bgPanel
+        anchors.fill: parent
+        radius: Math.min(14, Math.floor(Math.min(root.width, root.height) / 2))
+        color: {
+            var baseOpacity = 0.85;
+            if (contrastManager.isDark) {
+                if (isFocus) {
+                    var g = 0.14 + 0.09 * effectiveBreath;
+                    var r = 0.07 + 0.03 * effectiveBreath;
+                    var b = 0.09 + 0.03 * effectiveBreath;
+                    return Qt.rgba(r, g, b, baseOpacity);
+                } else {
+                    return Qt.rgba(0.07, 0.12, 0.22, baseOpacity);
                 }
-            }
-
-            // SMALL VARIANT: Preset selector is placed on the left side
-            Rectangle {
-                id: smallPresetButton
-                visible: root.isSmall
-                implicitWidth: smallPresetRow.implicitWidth + 8
-                implicitHeight: root.headerHeight
-                radius: height / 2
-                color: smallPresetHover.hovered ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(1, 1, 1, 0.05)
-                border.color: smallPresetHover.hovered ? Qt.rgba(1, 1, 1, 0.25) : Qt.rgba(1, 1, 1, 0.10)
-                border.width: 1
-
-                HoverHandler { id: smallPresetHover }
-                TapHandler {
-                    onTapped: smallPresetMenu.open()
-                }
-
-                ToolTip.text: "Select timer preset (" + (pomodoroManager ? pomodoroManager.currentPresetName : "Classic") + ")"
-                ToolTip.visible: smallPresetHover.hovered
-
-                RowLayout {
-                    id: smallPresetRow
-                    anchors.centerIn: parent
-                    spacing: 2
-
-                    Text {
-                        text: pomodoroManager ? pomodoroManager.currentPresetName : "Classic"
-                        font.pixelSize: Math.max(7, Math.min(9, root.headerHeight * 0.50))
-                        font.weight: Font.Medium
-                        color: contrastManager.primaryTextColor
-                        elide: Text.ElideRight
-                        Layout.maximumWidth: Math.max(30, root.availWidth * 0.50)
-                    }
-
-                    Kirigami.Icon {
-                        source: "qrc:/icons/lucide/chevron-down.svg"
-                        isMask: true
-                        implicitWidth: Math.max(7, Math.min(9, root.headerHeight * 0.45))
-                        implicitHeight: implicitWidth
-                        color: contrastManager.secondaryTextColor
-                    }
-                }
-
-                Menu {
-                    id: smallPresetMenu
-                    y: smallPresetButton.height + 2
-
-                    Repeater {
-                        model: pomodoroManager ? pomodoroManager.presets : []
-                        MenuItem {
-                            text: modelData.name + " (" + modelData.focusDurationMinutes + "m / " + modelData.breakDurationMinutes + "m)"
-                            font.pixelSize: 11
-                            checked: pomodoroManager && pomodoroManager.activePresetIndex === index
-                            checkable: true
-                            onTriggered: {
-                                if (pomodoroManager) {
-                                    pomodoroManager.selectPreset(index);
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            Item { Layout.fillWidth: true }
-
-            // SMALL VARIANT: Compact green status bar on the right side of the header
-            Rectangle {
-                id: compactStatusBar
-                visible: root.isSmall
-                implicitWidth: Math.max(14, Math.min(24, root.availWidth * 0.18))
-                implicitHeight: Math.max(4, Math.min(6, root.headerHeight * 0.36))
-                radius: height / 2
-                Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
-
-                color: root.isFocus
-                    ? (contrastManager.isDark ? "#a6e3a1" : "#16a34a")
-                    : (contrastManager.isDark ? "#89b4fa" : "#2563eb")
-
-                opacity: (root.isFocus && root.isRunning && root.breathingEnabled)
-                    ? (0.70 + 0.30 * root.breathFactor)
-                    : 1.0
-
-                HoverHandler { id: compactStatusHover }
-                ToolTip.text: pomodoroManager ? (pomodoroManager.sessionTypeName.toUpperCase() + (root.isRunning ? " (Running)" : " (Paused)")) : "FOCUS"
-                ToolTip.visible: compactStatusHover.hovered
-            }
-
-            // NORMAL VARIANT: Preset Selector Pill Button on the right side
-            Rectangle {
-                id: normalPresetButton
-                visible: !root.isSmall
-                implicitWidth: normalPresetRow.implicitWidth + 14
-                implicitHeight: root.headerHeight
-                radius: height / 2
-                color: normalPresetHover.hovered ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(1, 1, 1, 0.05)
-                border.color: normalPresetHover.hovered ? Qt.rgba(1, 1, 1, 0.25) : Qt.rgba(1, 1, 1, 0.10)
-                border.width: 1
-
-                HoverHandler { id: normalPresetHover }
-                TapHandler {
-                    onTapped: normalPresetMenu.open()
-                }
-
-                ToolTip.text: "Select timer preset"
-                ToolTip.visible: normalPresetHover.hovered
-
-                RowLayout {
-                    id: normalPresetRow
-                    anchors.centerIn: parent
-                    spacing: 4
-
-                    Text {
-                        text: pomodoroManager ? pomodoroManager.currentPresetName : "Classic"
-                        font.pixelSize: Math.max(8, Math.min(10, root.headerHeight * 0.46))
-                        font.weight: Font.Medium
-                        color: contrastManager.primaryTextColor
-                        elide: Text.ElideRight
-                        Layout.maximumWidth: Math.max(40, root.availWidth * 0.42)
-                    }
-
-                    Kirigami.Icon {
-                        source: "qrc:/icons/lucide/chevron-down.svg"
-                        isMask: true
-                        implicitWidth: Math.max(8, Math.min(10, root.headerHeight * 0.45))
-                        implicitHeight: implicitWidth
-                        color: contrastManager.secondaryTextColor
-                    }
-                }
-
-                Menu {
-                    id: normalPresetMenu
-                    y: normalPresetButton.height + 4
-
-                    Repeater {
-                        model: pomodoroManager ? pomodoroManager.presets : []
-                        MenuItem {
-                            text: modelData.name + " (" + modelData.focusDurationMinutes + "m / " + modelData.breakDurationMinutes + "m)"
-                            font.pixelSize: 11
-                            checked: pomodoroManager && pomodoroManager.activePresetIndex === index
-                            checkable: true
-                            onTriggered: {
-                                if (pomodoroManager) {
-                                    pomodoroManager.selectPreset(index);
-                                }
-                            }
-                        }
-                    }
+            } else {
+                if (isFocus) {
+                    return Qt.rgba(0.91, 0.97, 0.93, baseOpacity);
+                } else {
+                    return Qt.rgba(0.91, 0.95, 0.99, baseOpacity);
                 }
             }
         }
+        border.color: {
+            if (isFocus) {
+                return isRunning
+                    ? (contrastManager.isDark ? Qt.rgba(0.55, 0.88, 0.65, 0.45 + 0.30 * effectiveBreath) : "#16a34a")
+                    : (contrastManager.isDark ? Qt.rgba(0.45, 0.75, 0.55, 0.25) : Qt.rgba(0, 0, 0, 0.12));
+            } else {
+                return isRunning
+                    ? (contrastManager.isDark ? Qt.rgba(0.50, 0.75, 0.98, 0.50) : "#2563eb")
+                    : (contrastManager.isDark ? Qt.rgba(0.40, 0.65, 0.90, 0.25) : Qt.rgba(0, 0, 0, 0.12));
+            }
+        }
+        border.width: isRunning ? 1.5 : 1
+        clip: true
 
-        // --- SUBTLE PROGRESS BAR ---
+        // Normal widget opacity controls the background surface; in minimal mode it is completely hidden
+        opacity: root.isMinimalActive ? 0.0 : ((settings && settings.pomodoroOpacity !== undefined) ? settings.pomodoroOpacity : 1.0)
+        visible: opacity > 0.001
+
+        Behavior on opacity {
+            NumberAnimation { duration: 250; easing.type: Easing.InOutQuad }
+        }
+
+        FrostedBackground {
+            targetItem: bgPanel
+            radius: bgPanel.radius
+            visible: bgPanel.opacity > 0.01
+        }
+
+        // Subtle bottom progress bar indicator (occupies 0 layout space)
         Rectangle {
-            Layout.fillWidth: true
-            height: root.isSmall ? 1.5 : 2
-            radius: 1
-            visible: root.availHeight >= 58
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: 2
             color: contrastManager.isDark ? Qt.rgba(1, 1, 1, 0.08) : Qt.rgba(0, 0, 0, 0.08)
+            visible: parent.height >= 40
 
             Rectangle {
                 width: parent.width * (pomodoroManager ? pomodoroManager.progress : 0.0)
                 height: parent.height
-                radius: parent.radius
                 color: root.isFocus
                     ? (contrastManager.isDark ? "#a6e3a1" : "#16a34a")
                     : (contrastManager.isDark ? "#89b4fa" : "#2563eb")
+
                 Behavior on width {
                     NumberAnimation { duration: 150 }
                 }
             }
         }
+    }
 
-        Item {
-            Layout.fillHeight: true
-            Layout.minimumHeight: 1
-        }
+    // --- MAIN CONTENT LAYOUT ---
+    ColumnLayout {
+        id: mainLayout
+        anchors.fill: parent
+        anchors.margins: root.padding
+        spacing: root.spacing
 
-        // --- PROMINENT COUNTDOWN DISPLAY ---
+        // --- LAYER 2: EXPANDING TIMER DISPLAY (Consumes all remaining space) ---
         Item {
+            id: timerArea
             Layout.fillWidth: true
             Layout.fillHeight: true
-            Layout.minimumHeight: root.isSmall ? 14 : 18
+            implicitWidth: 0
+            implicitHeight: 0
+            clip: true
 
             Text {
-                id: countdownText
+                id: timerText
                 anchors.centerIn: parent
                 width: parent.width
                 height: parent.height
-                text: pomodoroManager ? pomodoroManager.formattedTime : "25:00"
-                font.weight: Font.Bold
-                font.family: "monospace"
-                font.pixelSize: {
-                    var wFit = root.availWidth / 3.2;
-                    var hFit = Math.max(10, parent.height * (root.isSmall ? 0.85 : 0.90));
-                    return Math.max(10, Math.min(wFit, hFit, 64));
-                }
-                color: contrastManager.primaryTextColor
-                fontSizeMode: Text.Fit
-                minimumPixelSize: 9
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
+                text: pomodoroManager ? pomodoroManager.formattedTime : "25:00"
+                font.weight: Font.Bold
+                font.family: (settings && settings.fontFamily) ? settings.fontFamily : "monospace"
+                font.pixelSize: {
+                    if (timerArea.width <= 0 || timerArea.height <= 0) return 12;
+                    var maxByWidth = timerArea.width / 2.95;
+                    var maxByHeight = timerArea.height * 0.90;
+                    return Math.max(10, Math.floor(Math.min(maxByWidth, maxByHeight)));
+                }
+                fontSizeMode: Text.Fit
+                minimumPixelSize: 8
+                color: contrastManager.primaryTextColor
+
+                // Minimal mode uses 0.45 opacity; full interface restores full 1.0 opacity
+                opacity: root.isMinimalActive ? 0.45 : 1.0
+                Behavior on opacity {
+                    NumberAnimation { duration: 250; easing.type: Easing.InOutQuad }
+                }
             }
+
+            // Click timer to choose presets
+            TapHandler {
+                id: timerTap
+                onTapped: {
+                    root.triggerInteraction();
+                    presetMenu.open();
+                }
+            }
+
+            HoverHandler {
+                id: timerHover
+            }
+
+            ToolTip.text: "Preset: " + (pomodoroManager ? pomodoroManager.currentPresetName : "Classic") + " (" + (pomodoroManager ? pomodoroManager.sessionTypeName : "Focus") + ") • Click to change"
+            ToolTip.visible: timerHover.hovered && !root.isMinimalActive
         }
 
-        Item {
-            Layout.fillHeight: true
-            Layout.minimumHeight: 1
-        }
-
-        // --- COMPACT CONTROLS: RESET, PLAY/PAUSE, SKIP ---
-        RowLayout {
+        // --- LAYER 3: FIXED-SIZE CONTROLS (Visually Independent Button Layer) ---
+        GridLayout {
+            id: controlsGrid
+            columns: root.isLandscape ? 3 : 1
+            rows: root.isLandscape ? 1 : 3
+            columnSpacing: root.spacing
+            rowSpacing: root.spacing
             Layout.alignment: Qt.AlignHCenter
-            spacing: Math.max(3, Math.min(12, root.availWidth * 0.04))
+            Layout.preferredWidth: root.isLandscape ? (root.buttonSize * 3 + root.spacing * 2) : root.buttonSize
+            Layout.preferredHeight: root.isLandscape ? root.buttonSize : (root.buttonSize * 3 + root.spacing * 2)
 
-            // 1. Reset Button
+            // Buttons render at 1.0 opacity whenever full interface is visible, disappear entirely in minimal mode
+            // Independent of the widget's background opacity slider
+            opacity: root.isMinimalActive ? 0.0 : 1.0
+            visible: opacity > 0.001
+            Behavior on opacity {
+                NumberAnimation { duration: 250; easing.type: Easing.InOutQuad }
+            }
+
+            // Button 1: Reset
             Button {
                 id: resetBtn
-                implicitWidth: root.sideButtonSize
-                implicitHeight: root.sideButtonSize
+                Layout.preferredWidth: root.buttonSize
+                Layout.preferredHeight: root.buttonSize
+                Layout.alignment: Qt.AlignCenter
                 focusPolicy: Qt.NoFocus
                 ToolTip.text: "Reset session"
-                ToolTip.visible: hovered
+                ToolTip.visible: hovered && !root.isMinimalActive
                 onClicked: {
+                    root.triggerInteraction();
                     if (pomodoroManager) pomodoroManager.reset();
                 }
 
                 background: Rectangle {
-                    radius: parent.height / 2
+                    radius: root.buttonRadius
                     color: resetBtn.down
-                        ? Qt.rgba(1, 1, 1, 0.18)
-                        : (resetBtn.hovered ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(1, 1, 1, 0.04))
-                    border.color: resetBtn.hovered ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.08)
+                        ? (contrastManager.isDark ? Qt.rgba(0.08, 0.09, 0.13, 0.95) : Qt.rgba(0.85, 0.86, 0.90, 0.95))
+                        : (resetBtn.hovered
+                            ? (contrastManager.isDark ? Qt.rgba(0.22, 0.24, 0.32, 0.90) : Qt.rgba(0.98, 0.98, 1.0, 0.95))
+                            : (contrastManager.isDark ? Qt.rgba(0.12, 0.13, 0.18, 0.75) : Qt.rgba(0.92, 0.93, 0.96, 0.85)))
+                    border.color: resetBtn.hovered
+                        ? (contrastManager.isDark ? Qt.rgba(1, 1, 1, 0.25) : Qt.rgba(0, 0, 0, 0.22))
+                        : (contrastManager.isDark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.12))
                     border.width: 1
+
+                    Behavior on color { ColorAnimation { duration: 120 } }
+                    Behavior on border.color { ColorAnimation { duration: 120 } }
                 }
 
                 contentItem: Item {
@@ -396,38 +322,43 @@ Rectangle {
                         anchors.centerIn: parent
                         source: "qrc:/icons/lucide/rotate-ccw.svg"
                         isMask: true
-                        implicitWidth: Math.max(7, Math.min(14, resetBtn.height * 0.50))
-                        implicitHeight: implicitWidth
-                        color: resetBtn.hovered ? contrastManager.primaryTextColor : contrastManager.secondaryTextColor
+                        implicitWidth: 16
+                        implicitHeight: 16
+                        width: 16
+                        height: 16
+                        color: resetBtn.down ? contrastManager.primaryTextColor : (resetBtn.hovered ? "#ffffff" : contrastManager.secondaryTextColor)
                     }
                 }
             }
 
-            // 2. Play / Pause Button (Primary focal button)
+            // Button 2: Play / Pause
             Button {
                 id: playPauseBtn
-                implicitWidth: root.playButtonSize
-                implicitHeight: root.playButtonSize
+                Layout.preferredWidth: root.buttonSize
+                Layout.preferredHeight: root.buttonSize
+                Layout.alignment: Qt.AlignCenter
                 focusPolicy: Qt.NoFocus
                 ToolTip.text: root.isRunning ? "Pause timer" : "Start timer"
-                ToolTip.visible: hovered
+                ToolTip.visible: hovered && !root.isMinimalActive
                 onClicked: {
+                    root.triggerInteraction();
                     if (pomodoroManager) pomodoroManager.togglePlayPause();
                 }
 
                 background: Rectangle {
-                    radius: parent.height / 2
+                    radius: root.buttonRadius
                     color: playPauseBtn.down
-                        ? (root.isFocus ? (contrastManager.isDark ? "#84d67d" : "#14532d") : (contrastManager.isDark ? "#6ea4f7" : "#1e40af"))
+                        ? (contrastManager.isDark ? Qt.rgba(0.08, 0.09, 0.13, 0.95) : Qt.rgba(0.85, 0.86, 0.90, 0.95))
                         : (playPauseBtn.hovered
-                            ? (root.isFocus ? (contrastManager.isDark ? "#a6e3a1" : "#16a34a") : (contrastManager.isDark ? "#89b4fa" : "#2563eb"))
-                            : (root.isFocus ? (contrastManager.isDark ? Qt.rgba(0.65, 0.89, 0.63, 0.35) : "#16a34a") : (contrastManager.isDark ? Qt.rgba(0.54, 0.71, 0.98, 0.35) : "#2563eb")))
-                    border.color: contrastManager.isDark ? "#ffffff" : Qt.rgba(0, 0, 0, 0.15)
+                            ? (contrastManager.isDark ? Qt.rgba(0.22, 0.24, 0.32, 0.90) : Qt.rgba(0.98, 0.98, 1.0, 0.95))
+                            : (contrastManager.isDark ? Qt.rgba(0.12, 0.13, 0.18, 0.75) : Qt.rgba(0.92, 0.93, 0.96, 0.85)))
+                    border.color: playPauseBtn.hovered
+                        ? (contrastManager.isDark ? Qt.rgba(1, 1, 1, 0.25) : Qt.rgba(0, 0, 0, 0.22))
+                        : (contrastManager.isDark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.12))
                     border.width: 1
 
-                    Behavior on color {
-                        ColorAnimation { duration: 120 }
-                    }
+                    Behavior on color { ColorAnimation { duration: 120 } }
+                    Behavior on border.color { ColorAnimation { duration: 120 } }
                 }
 
                 contentItem: Item {
@@ -435,34 +366,45 @@ Rectangle {
                         anchors.centerIn: parent
                         source: root.isRunning ? "qrc:/icons/lucide/pause.svg" : "qrc:/icons/lucide/play.svg"
                         isMask: true
-                        implicitWidth: Math.max(9, Math.min(18, playPauseBtn.height * 0.52))
-                        implicitHeight: implicitWidth
-                        color: playPauseBtn.hovered
-                            ? "#11111b"
-                            : (contrastManager.isDark ? contrastManager.primaryTextColor : "#ffffff")
+                        implicitWidth: 16
+                        implicitHeight: 16
+                        width: 16
+                        height: 16
+                        color: playPauseBtn.down
+                            ? contrastManager.accentColor
+                            : (playPauseBtn.hovered ? "#ffffff" : (root.isRunning ? (root.isFocus ? (contrastManager.isDark ? "#a6e3a1" : "#16a34a") : (contrastManager.isDark ? "#89b4fa" : "#2563eb")) : contrastManager.primaryTextColor))
                     }
                 }
             }
 
-            // 3. Skip Button
+            // Button 3: Skip
             Button {
                 id: skipBtn
-                implicitWidth: root.sideButtonSize
-                implicitHeight: root.sideButtonSize
+                Layout.preferredWidth: root.buttonSize
+                Layout.preferredHeight: root.buttonSize
+                Layout.alignment: Qt.AlignCenter
                 focusPolicy: Qt.NoFocus
                 ToolTip.text: "Skip to next phase"
-                ToolTip.visible: hovered
+                ToolTip.visible: hovered && !root.isMinimalActive
                 onClicked: {
+                    root.triggerInteraction();
                     if (pomodoroManager) pomodoroManager.skip();
                 }
 
                 background: Rectangle {
-                    radius: parent.height / 2
+                    radius: root.buttonRadius
                     color: skipBtn.down
-                        ? Qt.rgba(1, 1, 1, 0.18)
-                        : (skipBtn.hovered ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(1, 1, 1, 0.04))
-                    border.color: skipBtn.hovered ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(1, 1, 1, 0.08)
+                        ? (contrastManager.isDark ? Qt.rgba(0.08, 0.09, 0.13, 0.95) : Qt.rgba(0.85, 0.86, 0.90, 0.95))
+                        : (skipBtn.hovered
+                            ? (contrastManager.isDark ? Qt.rgba(0.22, 0.24, 0.32, 0.90) : Qt.rgba(0.98, 0.98, 1.0, 0.95))
+                            : (contrastManager.isDark ? Qt.rgba(0.12, 0.13, 0.18, 0.75) : Qt.rgba(0.92, 0.93, 0.96, 0.85)))
+                    border.color: skipBtn.hovered
+                        ? (contrastManager.isDark ? Qt.rgba(1, 1, 1, 0.25) : Qt.rgba(0, 0, 0, 0.22))
+                        : (contrastManager.isDark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.12))
                     border.width: 1
+
+                    Behavior on color { ColorAnimation { duration: 120 } }
+                    Behavior on border.color { ColorAnimation { duration: 120 } }
                 }
 
                 contentItem: Item {
@@ -470,9 +412,33 @@ Rectangle {
                         anchors.centerIn: parent
                         source: "qrc:/icons/lucide/skip-forward.svg"
                         isMask: true
-                        implicitWidth: Math.max(7, Math.min(14, skipBtn.height * 0.50))
-                        implicitHeight: implicitWidth
-                        color: skipBtn.hovered ? contrastManager.primaryTextColor : contrastManager.secondaryTextColor
+                        implicitWidth: 16
+                        implicitHeight: 16
+                        width: 16
+                        height: 16
+                        color: skipBtn.down ? contrastManager.primaryTextColor : (skipBtn.hovered ? "#ffffff" : contrastManager.secondaryTextColor)
+                    }
+                }
+            }
+        }
+    }
+
+    // --- PRESETS POPUP MENU ---
+    Menu {
+        id: presetMenu
+        title: "Timer Presets"
+
+        Repeater {
+            model: pomodoroManager ? pomodoroManager.presets : []
+            MenuItem {
+                text: modelData.name + " (" + modelData.focusDurationMinutes + "m / " + modelData.breakDurationMinutes + "m)"
+                font.pixelSize: 11
+                checked: pomodoroManager && pomodoroManager.activePresetIndex === index
+                checkable: true
+                onTriggered: {
+                    root.triggerInteraction();
+                    if (pomodoroManager) {
+                        pomodoroManager.selectPreset(index);
                     }
                 }
             }

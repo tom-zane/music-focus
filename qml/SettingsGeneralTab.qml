@@ -15,91 +15,58 @@ ScrollView {
 
     ColumnLayout {
         width: root.availableWidth
-        spacing: 16
+        spacing: 14
 
-        // 1. Music Library Section
+        // 1. Startup & Session Preferences
         SettingsCard {
-            title: "Music Library"
-            description: "Directory containing your local audio files and wallpaper collections"
-            iconSource: "qrc:/icons/lucide/folder-open.svg"
+            title: "Startup & Session Restoration"
+            description: "Application behavior upon launching Music Focus"
+            iconSource: "qrc:/icons/lucide/power.svg"
 
-            // Directory Path Bar & Browse
+            SettingsToggle {
+                title: "Auto-play on startup"
+                description: "Begin music playback immediately upon application launch"
+                checked: settings.autoPlay
+                onToggled: function(c) { settings.autoPlay = c; }
+            }
+
             Rectangle {
                 Layout.fillWidth: true
-                implicitHeight: 38
-                radius: 6
-                color: Qt.rgba(0, 0, 0, 0.25)
-                border.color: Qt.rgba(1, 1, 1, 0.10)
-                border.width: 1
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 10
-                    anchors.rightMargin: 6
-                    spacing: 8
-
-                    Kirigami.Icon {
-                        source: "qrc:/icons/lucide/folder-open.svg"
-                        isMask: true
-                        implicitWidth: 16
-                        implicitHeight: 16
-                        color: settings.hasValidDirectory ? "#89b4fa" : "#f38ba8"
-                    }
-
-                    Text {
-                        Layout.fillWidth: true
-                        text: settings.musicDirectory ? settings.musicDirectory : "No folder selected"
-                        font.pixelSize: 12
-                        font.family: "monospace"
-                        color: settings.musicDirectory ? "#ffffff" : "#6c7086"
-                        elide: Text.ElideMiddle
-                    }
-
-                    SettingsButton {
-                        text: "Browse..."
-                        iconSource: "qrc:/icons/lucide/folder-open.svg"
-                        Layout.alignment: Qt.AlignVCenter
-                        onClicked: appController.promptForMusicDirectory()
-                    }
-                }
+                implicitHeight: 1
+                color: "#504945"
             }
 
-            // Rescan Actions
-            RowLayout {
+            SettingsToggle {
+                title: "Remember last played track"
+                description: "Preserve and restore your playlist position across sessions"
+                checked: settings.rememberLastTrack
+                onToggled: function(c) { settings.rememberLastTrack = c; }
+            }
+
+            Rectangle {
                 Layout.fillWidth: true
-                spacing: 10
-
-                SettingsButton {
-                    text: "Rescan Music Library"
-                    iconSource: "qrc:/icons/lucide/rotate-cw.svg"
-                    onClicked: appController.rescanLibrary()
-                }
-
-                SettingsButton {
-                    text: "Rescan Wallpapers"
-                    iconSource: "qrc:/icons/lucide/rotate-cw.svg"
-                    onClicked: appController.rescanWallpapers()
-                }
-
-                Item { Layout.fillWidth: true }
+                implicitHeight: 1
+                color: "#504945"
             }
 
-            // Helpful Folder Structure Tip
-            SettingsInfoBox {
-                text: "Wallpapers are automatically loaded from subfolders inside this folder:\n• Wallpapers/Still Wallpapers/ (JPG, PNG, WEBP)\n• Wallpapers/Video Wallpapers/ (MP4, WEBM, MKV)"
-                iconSource: "qrc:/icons/lucide/info.svg"
+            SettingsToggle {
+                title: "Resume exact playback position"
+                description: "Resume from the exact second audio was last paused"
+                checked: settings.resumePlaybackPosition
+                enabled: settings.rememberLastTrack
+                onToggled: function(c) { settings.resumePlaybackPosition = c; }
             }
         }
 
-        // 2. Automatic Inactivity Fade / Hide Section
+        // 2. Automatic Inactivity Dimming
         SettingsCard {
-            title: "Automatic Inactivity Fade / Hide"
-            description: "Automatically reduce visual distraction when mouse and keyboard are idle"
+            title: "Inactivity Auto-Dimming"
+            description: "Fade or hide interface controls while studying to minimize distraction"
             iconSource: "qrc:/icons/lucide/eye.svg"
 
             SettingsToggle {
                 title: "Enable Inactivity Timer"
-                description: "Fades or hides on-screen controls after user inactivity"
+                description: "Dim interface when mouse and keyboard are idle"
                 checked: settings.inactivityEnabled
                 onToggled: function(c) { settings.inactivityEnabled = c; }
             }
@@ -115,9 +82,9 @@ ScrollView {
                 Rectangle {
                     Layout.fillWidth: true
                     implicitHeight: 46
-                    radius: 8
-                    color: settings.inactivityMode === 0 ? Qt.rgba(0.54, 0.71, 0.98, 0.16) : (fadeHover.hovered ? Qt.rgba(1, 1, 1, 0.07) : Qt.rgba(1, 1, 1, 0.03))
-                    border.color: settings.inactivityMode === 0 ? "#89b4fa" : Qt.rgba(1, 1, 1, 0.10)
+                    radius: 6
+                    color: settings.inactivityMode === 0 ? "#504945" : (fadeHover.hovered ? "#32302f" : "#282828")
+                    border.color: settings.inactivityMode === 0 ? "#d79921" : "#504945"
                     border.width: settings.inactivityMode === 0 ? 1.5 : 1
 
                     HoverHandler { id: fadeHover }
@@ -131,9 +98,9 @@ ScrollView {
                         Kirigami.Icon {
                             source: "qrc:/icons/lucide/eye.svg"
                             isMask: true
-                            implicitWidth: 18
-                            implicitHeight: 18
-                            color: settings.inactivityMode === 0 ? "#89b4fa" : "#a6adc8"
+                            implicitWidth: 16
+                            implicitHeight: 16
+                            color: settings.inactivityMode === 0 ? "#d79921" : "#a89984"
                         }
 
                         ColumnLayout {
@@ -144,12 +111,12 @@ ScrollView {
                                 text: "Fade"
                                 font.pixelSize: 12
                                 font.weight: Font.DemiBold
-                                color: settings.inactivityMode === 0 ? "#ffffff" : "#cdd6f4"
+                                color: settings.inactivityMode === 0 ? "#ebdbb2" : "#a89984"
                             }
                             Text {
                                 text: "Controls fade to translucent opacity"
                                 font.pixelSize: 10
-                                color: "#9399b2"
+                                color: "#928374"
                                 elide: Text.ElideRight
                                 Layout.fillWidth: true
                             }
@@ -161,9 +128,9 @@ ScrollView {
                 Rectangle {
                     Layout.fillWidth: true
                     implicitHeight: 46
-                    radius: 8
-                    color: settings.inactivityMode === 1 ? Qt.rgba(0.54, 0.71, 0.98, 0.16) : (hideHover.hovered ? Qt.rgba(1, 1, 1, 0.07) : Qt.rgba(1, 1, 1, 0.03))
-                    border.color: settings.inactivityMode === 1 ? "#89b4fa" : Qt.rgba(1, 1, 1, 0.10)
+                    radius: 6
+                    color: settings.inactivityMode === 1 ? "#504945" : (hideHover.hovered ? "#32302f" : "#282828")
+                    border.color: settings.inactivityMode === 1 ? "#d79921" : "#504945"
                     border.width: settings.inactivityMode === 1 ? 1.5 : 1
 
                     HoverHandler { id: hideHover }
@@ -177,9 +144,9 @@ ScrollView {
                         Kirigami.Icon {
                             source: "qrc:/icons/lucide/eye-off.svg"
                             isMask: true
-                            implicitWidth: 18
-                            implicitHeight: 18
-                            color: settings.inactivityMode === 1 ? "#89b4fa" : "#a6adc8"
+                            implicitWidth: 16
+                            implicitHeight: 16
+                            color: settings.inactivityMode === 1 ? "#d79921" : "#a89984"
                         }
 
                         ColumnLayout {
@@ -190,12 +157,12 @@ ScrollView {
                                 text: "Hide"
                                 font.pixelSize: 12
                                 font.weight: Font.DemiBold
-                                color: settings.inactivityMode === 1 ? "#ffffff" : "#cdd6f4"
+                                color: settings.inactivityMode === 1 ? "#ebdbb2" : "#a89984"
                             }
                             Text {
-                                text: "Controls become fully invisible (0%)"
+                                text: "Controls become fully hidden (0%)"
                                 font.pixelSize: 10
-                                color: "#9399b2"
+                                color: "#928374"
                                 elide: Text.ElideRight
                                 Layout.fillWidth: true
                             }
@@ -204,65 +171,68 @@ ScrollView {
                 }
             }
 
-            // Inactivity Timeout Slider
-            SettingsSlider {
-                title: "Inactivity Timeout"
-                description: "Seconds of keyboard/mouse inactivity before fading starts"
-                from: 2
-                to: 30
-                stepSize: 1
-                value: settings.inactivityTimeoutSeconds
-                valueText: Math.round(value) + " seconds"
+            // Compact two-column sliders layout for timeout and opacity
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 12
                 enabled: settings.inactivityEnabled
-                onMoved: function(v) { settings.inactivityTimeoutSeconds = Math.round(v); }
-            }
 
-            // Target Opacity Slider (Only for Fade mode)
-            SettingsSlider {
-                title: "Target Opacity"
-                description: "Translucent opacity maintained while idle"
-                from: 0.05
-                to: 0.50
-                stepSize: 0.05
-                value: settings.inactivityFadeOpacity
-                valueText: Math.round(value * 100) + "%"
-                visible: settings.inactivityMode === 0
-                enabled: settings.inactivityEnabled && settings.inactivityMode === 0
-                onMoved: function(v) { settings.inactivityFadeOpacity = Math.round(v * 100) / 100; }
+                SettingsSlider {
+                    Layout.fillWidth: true
+                    title: "Inactivity Timeout"
+                    description: "Idle time before dimming starts"
+                    from: 2
+                    to: 30
+                    stepSize: 1
+                    value: settings.inactivityTimeoutSeconds
+                    valueText: Math.round(value) + "s"
+                    onMoved: function(v) { settings.inactivityTimeoutSeconds = Math.round(v); }
+                }
+
+                SettingsSlider {
+                    Layout.fillWidth: true
+                    visible: settings.inactivityMode === 0
+                    title: "Target Opacity"
+                    description: "Translucent opacity while idle"
+                    from: 0.05
+                    to: 0.50
+                    stepSize: 0.05
+                    value: settings.inactivityFadeOpacity
+                    valueText: Math.round(value * 100) + "%"
+                    onMoved: function(v) { settings.inactivityFadeOpacity = Math.round(v * 100) / 100; }
+                }
             }
         }
 
-        // 3. Desktop Grid Layout Section
+        // 3. First-Launch Setup Wizard
         SettingsCard {
-            title: "Desktop Grid Layout"
-            description: "Freely reposition and resize floating widgets on the study workspace"
-            iconSource: "qrc:/icons/lucide/layout-grid.svg"
+            title: "Setup & Onboarding"
+            description: "Re-run the initial configuration assistant"
+            iconSource: "qrc:/icons/lucide/sparkles.svg"
 
             RowLayout {
                 Layout.fillWidth: true
-                spacing: 10
+                spacing: 12
+
+                Text {
+                    text: "Re-configure your default music folder, wallpaper directory, and preferences."
+                    font.pixelSize: 12
+                    color: "#a89984"
+                    Layout.fillWidth: true
+                    wrapMode: Text.WordWrap
+                }
 
                 SettingsButton {
-                    isPrimary: true
-                    text: "Customize Desktop Grid Layout"
-                    iconSource: "qrc:/icons/lucide/layout-grid.svg"
+                    text: "Re-run Setup Wizard"
+                    iconSource: "qrc:/icons/lucide/rotate-cw.svg"
                     onClicked: {
                         settingsDialog.close();
-                        layoutController.startEditing();
+                        appController.resetInitialSetup();
                     }
                 }
-
-                SettingsButton {
-                    text: "Reset Layout to Default"
-                    iconSource: "qrc:/icons/lucide/rotate-ccw.svg"
-                    onClicked: layoutController.resetLayout()
-                }
-
-                Item { Layout.fillWidth: true }
             }
         }
 
-        // Bottom padding spacer
-        Item { Layout.preferredHeight: 8 }
+        Item { Layout.preferredHeight: 6 }
     }
 }
